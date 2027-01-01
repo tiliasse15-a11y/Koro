@@ -1,0 +1,17 @@
+KÔRÔ POUR ANDROID
+
+Obtenir l'APK avec un ordinateur (Android Studio, gratuit)
+1. Décompresse ce dossier.
+2. Dans Android Studio : Open, puis choisis le dossier koro-android.
+3. Attends la fin du chargement, puis menu Build, et la commande qui construit l'APK.
+4. Le fichier est dans app/build/outputs/apk/debug/app-debug.apk
+
+Obtenir l'APK sans Android Studio (GitHub, compte gratuit)
+1. Crée un dépôt et envoie tout le contenu du dossier, y compris le dossier caché .github
+2. Onglet Actions, "Fabriquer APK" : quand c'est vert, télécharge Koro-apk.
+
+Installer : envoie l'APK sur le téléphone, ouvre-le, autorise l'installation.
+
+Cet APK sert aux essais. Pour le Play Store, il faut une version signée.
+Les explications par photo ne sont pas encore branchées : il faut un serveur
+qui garde la clé de l'IA. Ne mets jamais cette clé dans l'appli.
