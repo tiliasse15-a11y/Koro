@@ -91,9 +91,9 @@ async function ia(env, texte, image) {
   if (image) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } });
   content.push({ type: 'text', text: texte });
   const r = await fetch((env.IA_URL || 'https://api.anthropic.com') + '/v1/messages', {
-    method: 'POST', signal: AbortSignal.timeout(90000),
+    method: 'POST', signal: AbortSignal.timeout(130000),
     headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: env.MODELE, max_tokens: 8000, output_config: { effort: 'medium' }, system: CONSIGNE, messages: [{ role: 'user', content }] })
+    body: JSON.stringify({ model: env.MODELE, max_tokens: 16000, output_config: { effort: 'medium' }, system: CONSIGNE, messages: [{ role: 'user', content }] })
   });
   if (!r.ok) { const e = await r.json().catch(() => ({})); console.log('IA', r.status, e?.error?.type); throw new Error(e?.error?.type || 'ia'); }
   const j = await r.json(), t = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
