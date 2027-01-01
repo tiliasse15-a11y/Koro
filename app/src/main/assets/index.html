@@ -4,11 +4,17 @@
 <title>Kôrô</title>
 <meta name="claude:search" content="Kôrô, application de révision pour collégiens et lycéens de Côte d'Ivoire, de la sixième à la terminale. L'élève photographie un exercice et reçoit une explication étape par étape, transforme ses cours en fiches et quiz, et suit un plan de révision jusqu'au BEPC ou au bac. Il entre son emploi du temps et chaque soir est préparé selon les cours du lendemain. Page orange vif et violet, couleur au choix, avec un personnage de grand frère. Aide aux devoirs, flashcards, planning.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#170b24);--ink:light-dark(#241038,#f6f0ff);--mut:light-dark(#62547a,#c2b4d8);--line:light-dark(#e3d8f3,#43305e);--soft:light-dark(#f4eeff,#2a1a3d);--ok:light-dark(#0b7a4b,#5fd6a0);--ko:light-dark(#b3261e,#ff9b92);--sun:#ffd23f;--band:#ff8a1f;--on:#241038;--act:#5b21c9;--hot:#5b21c9;--hott:#fff;--halo:#5b21c9;--link:light-dark(#5b21c9,#c9adff)}
-:root[data-c=rose]{--band:#ff6aa8;--on:#2b0a24;--act:#3b1fa8;--hot:#3b1fa8;--halo:#3b1fa8;--link:light-dark(#3b1fa8,#b7a8ff)}
-:root[data-c=violet]{--band:#6a35e8;--on:#fff;--act:#6a35e8;--hot:#ffd23f;--hott:#241038;--halo:#ffd23f;--link:light-dark(#6a35e8,#c9adff)}
-:root[data-c=turquoise]{--band:#22c7c9;--on:#06282e;--act:#b3135a;--hot:#b3135a;--halo:#b3135a;--link:light-dark(#b3135a,#ff9cc6)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light}
+:root{--bg:#fff;--ink:#241038;--mut:#62547a;--line:#e3d8f3;--soft:#f4eeff;--ok:#0b7a4b;--ko:#b3261e;--sun:#ffd23f;--band:#ff8a1f;--on:#241038;--act:#5b21c9;--hot:#5b21c9;--hott:#fff;--halo:#5b21c9;--link:#5b21c9}
+:root[data-c=rose]{--band:#ff6aa8;--on:#2b0a24;--act:#3b1fa8;--hot:#3b1fa8;--halo:#3b1fa8;--link:#3b1fa8}
+:root[data-c=violet]{--band:#6a35e8;--on:#fff;--act:#6a35e8;--hot:#ffd23f;--hott:#241038;--halo:#ffd23f;--link:#6a35e8}
+:root[data-c=turquoise]{--band:#22c7c9;--on:#06282e;--act:#b3135a;--hot:#b3135a;--halo:#b3135a;--link:#b3135a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}:root:not([data-theme=light]){--bg:#170b24;--ink:#f6f0ff;--mut:#c2b4d8;--line:#43305e;--soft:#2a1a3d;--ok:#5fd6a0;--ko:#ff9b92;--link:#c9adff}:root:not([data-theme=light])[data-c=rose]{--link:#b7a8ff}:root:not([data-theme=light])[data-c=violet]{--link:#c9adff}:root:not([data-theme=light])[data-c=turquoise]{--link:#ff9cc6}}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{--bg:#170b24;--ink:#f6f0ff;--mut:#c2b4d8;--line:#43305e;--soft:#2a1a3d;--ok:#5fd6a0;--ko:#ff9b92;--link:#c9adff}
+:root[data-theme=dark][data-c=rose]{--link:#b7a8ff}
+:root[data-theme=dark][data-c=violet]{--link:#c9adff}
+:root[data-theme=dark][data-c=turquoise]{--link:#ff9cc6}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:Gabarito,"Trebuchet MS",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
@@ -32,6 +38,8 @@ nav{background:var(--band)}nav .wrap{display:flex;gap:4px}nav a{color:var(--on);
 <header class="top"><div class="wrap"><div class="brand">Kôrô</div><label><span>Ma classe</span><select id="classe" aria-label="Ma classe"></select></label></div></header>
 <nav aria-label="Menu"><div class="wrap"><a href="#soir">Ce soir</a><a href="#emploi">Emploi</a><a href="#explique">Explique</a><a href="#fiches">Fiches</a><a href="#plan">Plan</a></div></nav>
 <main>
+<style>.nv{background:var(--sun);color:#241038}.nv .wrap{padding-block:16px;display:grid;gap:10px}.nv ul{margin:0;padding-left:20px}.nv button,.nv .btn{background:#241038;color:#fff}</style>
+<aside class="nv" id="nv" aria-live="polite" hidden></aside>
 <style>
 .hero{background:var(--band);color:var(--on);overflow:hidden}.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:end}
 .hero .say{padding-block:clamp(28px,5vw,60px);display:grid;gap:18px;justify-items:start}.hero p{font-size:18px}.hero svg{width:100%;max-width:400px;display:block;justify-self:center}
@@ -288,9 +296,16 @@ const plan=()=>{const x=exam(),f=futurs(),p=prio();$('c-date').min=jour();$('p-e
   return(t.length?`<div class="day ctl"><b>${nom}</b><div><b>Contrôle de ${t.map(x=>E(x.m)).join(' et ')}</b></div></div>`:'')+`<div class="day"><div><b>${t.length?'':nom}</b>${S.edt.length?`<br><small class="mut">${h?Math.round(h*10)/10+' h de cours':'libre'}</small>`:''}</div><div class="stackv" style="gap:8px">${l.map(x=>`<div><b>${E(x.m)}</b>, 15 min${x.q?` <small class="mut">(${E(x.q)})</small>`:''}<br>${E(x.t)}</div>`).join('')}</div></div>`}).join('')};
 $('c-form').onsubmit=e=>{e.preventDefault();S.ctrl=S.ctrl.concat({id:'c'+Date.now(),m:$('c-mat').value,d:$('c-date').value,s:$('c-sujet').value.trim()});garde();e.target.reset();plan()};
 $('ctrls').onclick=e=>{const b=e.target.closest('button');if(b){S.ctrl=S.ctrl.filter(c=>c.id!==b.dataset.x);garde();plan()}};
+// nouveautés : à chaque mise à jour, augmenter v et dire ce qui change
+const NOUV={v:2,l:['Kôrô se met à jour tout seul : les nouveaux chapitres arrivent dès que tu as internet.','Tu gardes tout ce que tu as noté.']};
+let MA='';
+const annonce=()=>{const n=$('nv');if(!S.maj)S.nv=NOUV.v;const neuf=(S.nv||0)<NOUV.v;n.hidden=!MA&&!neuf;
+ n.innerHTML=n.hidden?'':'<div class="wrap">'+(MA==='page'?'<h3>Une nouveauté est arrivée dans Kôrô</h3><div><button data-n="maj">Mettre à jour maintenant</button></div>':MA==='apk'?'<h3>Une nouvelle version de l’appli est prête</h3><p>Installe-la par-dessus celle-ci : tu gardes tout.</p><div><a class="btn" href="https://github.com/tiliasse15-a11y/Koro/releases/latest/download/Koro.apk">Télécharger</a></div>':`<h3>Nouveau dans Kôrô</h3><ul>${NOUV.l.map(x=>`<li>${E(x)}</li>`).join('')}</ul><div><button data-n="vu">J'ai vu</button></div>`)+'</div>'};
+$('nv').onclick=e=>{const a=e.target.dataset.n;if(a==='maj')location.reload();if(a==='vu'){S.nv=NOUV.v;garde();annonce()}};
+window.koroMaj=t=>{MA=t;annonce()};
 // navigation
 const V={soir,emploi,quiz,explique:expl,fiches:liste,plan};
-const vue=()=>{const h=V[location.hash.slice(1)]?location.hash.slice(1):'soir';for(const k in V)$('v-'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]()};
+const vue=()=>{const h=V[location.hash.slice(1)]?location.hash.slice(1):'soir';for(const k in V)$('v-'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]();annonce()};
 addEventListener('hashchange',()=>{vue();scrollTo(0,0)});
 $('classe').innerHTML=CL.map(c=>`<option>${c}</option>`).join('');$('classe').onchange=e=>{S.classe=e.target.value;Q=null;garde();vue()};
 const start=d=>{teinte();if(d?.EJ){EJ=d.EJ;EM=d.EM}if(d?.X){X=d.X;vu=d.vu;Q=d.Q}for(const i in d?.t||{})if($(i))$(i).value=d.t[i];$('classe').value=S.classe;vue()};
@@ -299,5 +314,6 @@ hot?.snapshot?.(()=>({X,vu,Q,EJ,EM,t:Object.fromEntries(CH.map(i=>[i,$(i).value]
 start({});if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 (async()=>{try{const[db,u]=await Promise.all([claudeUse('db'),claudeUse('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;doc=db.doc('data/users/'+id+'/etat');const s=await doc.get();if(s.metadata?.fromCache)return;pret=true;const r=s.exists?s.data():null;
  if(r&&r.maj>S.maj){S={...vide,...JSON.parse(r.json)};try{localStorage.setItem('koro',JSON.stringify(S))}catch{}$('classe').value=S.classe;teinte();if(!Q)vue()}else if(S.maj)envoie()}catch{}})();
+window.KORO_OK=1;
 }</script>
 </body></html>

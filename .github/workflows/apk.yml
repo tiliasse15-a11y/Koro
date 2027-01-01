@@ -2,20 +2,34 @@ name: Fabriquer APK
 on:
   push:
     branches: [main]
+    paths: ['app/src/main/java/**', 'app/src/main/res/**', 'app/src/main/AndroidManifest.xml', '**.gradle', 'gradle.properties', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      PRET: ${{ secrets.KORO_CLE != '' && secrets.KORO_MDP != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - if: env.PRET != 'true'
+        run: echo "::warning::Ajoute les secrets KORO_CLE et KORO_MDP (Settings, Secrets and variables, Actions), puis relance."
+      - if: env.PRET == 'true'
+        uses: actions/checkout@v4
+      - if: env.PRET == 'true'
+        uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
+      - if: env.PRET == 'true'
+        uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: gradle assembleDebug --stacktrace
-      - run: cp app/build/outputs/apk/debug/app-debug.apk Koro.apk
-      - run: gh release create "v1.${{ github.run_number }}" Koro.apk --title "Kôrô 1.${{ github.run_number }}" --notes "APK d'essai pour Android 7 et plus."
+      - if: env.PRET == 'true'
+        run: |
+          echo "$KORO_CLE" | base64 -d > "$RUNNER_TEMP/koro.jks"
+          KORO_JKS="$RUNNER_TEMP/koro.jks" gradle assembleRelease
+          rm "$RUNNER_TEMP/koro.jks"
+          cp app/build/outputs/apk/release/app-release.apk Koro.apk
+          gh release create "v1.${{ github.run_number }}" Koro.apk --title "Kôrô 1.${{ github.run_number }}" --notes "Kôrô pour Android 7 et plus."
         env:
+          KORO_CLE: ${{ secrets.KORO_CLE }}
+          KORO_MDP: ${{ secrets.KORO_MDP }}
           GH_TOKEN: ${{ github.token }}

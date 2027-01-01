@@ -15,3 +15,10 @@ Installer : envoie l'APK sur le téléphone, ouvre-le, autorise l'installation.
 Cet APK sert aux essais. Pour le Play Store, il faut une version signée.
 Les explications par photo ne sont pas encore branchées : il faut un serveur
 qui garde la clé de l'IA. Ne mets jamais cette clé dans l'appli.
+
+METTRE À JOUR LES ÉLÈVES
+Contenu (chapitres, pages) : changer app/src/main/assets/index.html, augmenter
+NOUV.v et sa liste, copier la page dans pages/<numéro>.html, puis mettre le
+numéro, le chemin et le nouveau sha256 dans maj.json et app/src/main/assets/maj.json. L'appli le récupère toute seule.
+Partie Android : la fabrication utilise les secrets KORO_CLE et KORO_MDP.
+Ne mets jamais la clé de signature dans ce dépôt.

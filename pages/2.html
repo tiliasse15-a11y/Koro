@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kôrô</title>
+<meta name="claude:search" content="Kôrô, application de révision pour collégiens et lycéens de Côte d'Ivoire, de la sixième à la terminale. L'élève photographie un exercice et reçoit une explication étape par étape, transforme ses cours en fiches et quiz, et suit un plan de révision jusqu'au BEPC ou au bac. Il entre son emploi du temps et chaque soir est préparé selon les cours du lendemain. Page orange vif et violet, couleur au choix, avec un personnage de grand frère. Aide aux devoirs, flashcards, planning.">
+<style>
+:root{color-scheme:light}
+:root{--bg:#fff;--ink:#241038;--mut:#62547a;--line:#e3d8f3;--soft:#f4eeff;--ok:#0b7a4b;--ko:#b3261e;--sun:#ffd23f;--band:#ff8a1f;--on:#241038;--act:#5b21c9;--hot:#5b21c9;--hott:#fff;--halo:#5b21c9;--link:#5b21c9}
+:root[data-c=rose]{--band:#ff6aa8;--on:#2b0a24;--act:#3b1fa8;--hot:#3b1fa8;--halo:#3b1fa8;--link:#3b1fa8}
+:root[data-c=violet]{--band:#6a35e8;--on:#fff;--act:#6a35e8;--hot:#ffd23f;--hott:#241038;--halo:#ffd23f;--link:#6a35e8}
+:root[data-c=turquoise]{--band:#22c7c9;--on:#06282e;--act:#b3135a;--hot:#b3135a;--halo:#b3135a;--link:#b3135a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}:root:not([data-theme=light]){--bg:#170b24;--ink:#f6f0ff;--mut:#c2b4d8;--line:#43305e;--soft:#2a1a3d;--ok:#5fd6a0;--ko:#ff9b92;--link:#c9adff}:root:not([data-theme=light])[data-c=rose]{--link:#b7a8ff}:root:not([data-theme=light])[data-c=violet]{--link:#c9adff}:root:not([data-theme=light])[data-c=turquoise]{--link:#ff9cc6}}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{--bg:#170b24;--ink:#f6f0ff;--mut:#c2b4d8;--line:#43305e;--soft:#2a1a3d;--ok:#5fd6a0;--ko:#ff9b92;--link:#c9adff}
+:root[data-theme=dark][data-c=rose]{--link:#b7a8ff}
+:root[data-theme=dark][data-c=violet]{--link:#c9adff}
+:root[data-theme=dark][data-c=turquoise]{--link:#ff9cc6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Gabarito,"Trebuchet MS",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.4vw,52px);font-weight:800}h2{font-size:clamp(26px,3.6vw,34px);font-weight:800}h3{font-size:19px;font-weight:600}
+p{margin:0;max-width:68ch}.mut{color:var(--mut)}small{font-size:14px}
+button,select,input,textarea,.btn{font:inherit;color:inherit;min-height:44px;border-radius:10px}
+button,.btn{border:0;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--act);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+button.alt,.btn.alt{background:var(--soft);color:var(--ink)}button.hot{background:var(--hot);color:var(--hott)}button:disabled{opacity:.55;cursor:wait}
+input,select,textarea{border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;width:100%}textarea{min-height:110px;resize:vertical;display:block}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}.top :focus-visible,nav :focus-visible,.hero :focus-visible{outline-color:var(--on)}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stackv{display:grid;gap:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--band);color:var(--on)}.top .wrap{display:flex;align-items:center;gap:14px;padding-block:12px}
+.brand{font:800 28px/1 Gabarito,sans-serif;margin-right:auto}.top label{display:flex;align-items:center;gap:8px}.top select{width:auto;background:#fff;color:#241038;border:0;font-weight:700}
+nav{background:var(--band)}nav .wrap{display:flex;gap:4px}nav a{color:var(--on);text-decoration:none;padding:11px 14px;border-radius:10px 10px 0 0;font-weight:700}nav a[aria-current]{background:var(--bg);color:var(--ink)}
+@media(max-width:600px){nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}nav .wrap{padding-inline:4px}nav a{flex:1;text-align:center;padding:14px 2px;font-size:14px;border-radius:0}body{padding-bottom:64px}.top label span{display:none}}
+</style>
+<header class="top"><div class="wrap"><div class="brand">Kôrô</div><label><span>Ma classe</span><select id="classe" aria-label="Ma classe"></select></label></div></header>
+<nav aria-label="Menu"><div class="wrap"><a href="#soir">Ce soir</a><a href="#emploi">Emploi</a><a href="#explique">Explique</a><a href="#fiches">Fiches</a><a href="#plan">Plan</a></div></nav>
+<main>
+<style>.nv{background:var(--sun);color:#241038}.nv .wrap{padding-block:16px;display:grid;gap:10px}.nv ul{margin:0;padding-left:20px}.nv button,.nv .btn{background:#241038;color:#fff}</style>
+<aside class="nv" id="nv" aria-live="polite" hidden></aside>
+<style>
+.hero{background:var(--band);color:var(--on);overflow:hidden}.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:end}
+.hero .say{padding-block:clamp(28px,5vw,60px);display:grid;gap:18px;justify-items:start}.hero p{font-size:18px}.hero svg{width:100%;max-width:400px;display:block;justify-self:center}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .say{padding-bottom:0}.hero svg{max-width:250px}}
+.page{padding-block:clamp(28px,4vw,48px)}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.facts .big{font-size:clamp(30px,6vw,52px);font-weight:800;color:var(--link)}
+</style>
+<section id="v-soir">
+<div class="hero"><div class="wrap"><div class="say"><h1 id="ce-titre">Ce soir, tu révises quoi ?</h1><p id="ce-txt">Choisis ta classe en haut. Kôrô te prépare quinze minutes de révision.</p><div class="row"><button class="hot" id="go">Commencer mes 15 minutes</button><a class="btn alt" href="#explique">Je bloque sur un exercice</a></div></div>
+<svg viewBox="0 0 400 360" role="img" aria-label="Kôrô, un grand frère souriant qui tient un cahier et un crayon">
+<circle cx="200" cy="230" r="180" style="fill:var(--halo)"/>
+<path d="M50 360c4-78 48-112 102-120h96c54 8 98 42 102 120z" fill="#d9b77a"/><path d="M250 240c54 8 96 42 100 120h-70c6-50-4-92-30-120z" fill="#c29d5d"/>
+<path d="M166 205h68v42c-10 22-58 22-68 0z" fill="#6b3d26"/><path d="M152 240l48 46-30 22-34-60zM248 240l-48 46 30 22 34-60z" fill="#ecd09a"/><path d="M200 286v74" stroke="#a88447" stroke-width="3"/>
+<ellipse cx="128" cy="142" rx="13" ry="20" fill="#75442b"/><ellipse cx="272" cy="142" rx="13" ry="20" fill="#75442b"/>
+<path d="M130 120c0-56 30-78 70-78s70 22 70 78c0 62-30 104-70 104s-70-42-70-104z" fill="#8a5235"/><path d="M200 42c40 0 70 22 70 78 0 62-30 104-70 104 34-20 48-60 46-104-1-36-16-64-46-78z" fill="#75442b"/>
+<path d="M126 122c-6-62 30-92 74-92s80 30 74 92c-8-30-22-44-74-44s-66 14-74 44z" fill="#14163a"/>
+<path d="M150 116q16-10 32 0M218 116q16-10 32 0" stroke="#14163a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="167" cy="138" r="7" fill="#14163a"/><circle cx="233" cy="138" r="7" fill="#14163a"/>
+<path d="M200 142q-10 24 4 26" stroke="#5a321f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M168 182q32 32 64 0z" fill="#fff"/>
+<g transform="rotate(-7 130 330)"><rect x="66" y="272" width="132" height="110" rx="6" fill="#fff"/><path d="M88 272v110" stroke="#ff6b5e" stroke-width="3"/><path d="M96 296h92M96 314h92M96 332h92M96 350h92" stroke="#b9c4f5" stroke-width="2"/><path d="M100 312q10-16 18 0t18 0 18 0" stroke="#2440d0" stroke-width="4" fill="none"/></g>
+<g transform="rotate(24 290 290)"><rect x="282" y="206" width="18" height="110" fill="#ff6b5e"/><rect x="294" y="206" width="6" height="110" fill="#d94b40"/><path d="M282 206l9-26 9 26z" fill="#f3d9b0"/><path d="M288 189l3-9 3 9z" fill="#14163a"/></g>
+<ellipse cx="282" cy="318" rx="32" ry="25" fill="#8a5235"/><path d="M258 308q24-12 46 2M258 322q24-10 48 2" stroke="#6b3d26" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg></div></div>
+<div class="wrap page stackv" style="gap:36px"><div id="demain"></div><div class="facts"><div><div class="big" id="f-serie">0</div>jours d'affilée</div><div><div class="big" id="f-revoir">0</div>questions à revoir</div><div><div class="big" id="f-exam">–</div><span id="f-examt"></span></div></div><fieldset class="coul"><legend>La couleur de mon appli</legend><div class="row" id="coul"></div></fieldset></div>
+</section>
+<style>
+.coul{border:0;padding:0;margin:0}.coul legend{font-weight:700;margin-bottom:8px;padding:0}.coul button{width:48px;height:48px;padding:0;border-radius:50%}.coul [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.cours{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.c{background:var(--k);color:#241038;border-radius:10px;padding:8px 12px;font-weight:700;display:block;text-align:left;line-height:1.3;overflow-wrap:anywhere}.c small{display:block;font-weight:400}
+.sem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:16px}.sem>div{display:grid;gap:6px;align-content:start}.sem h3{padding-bottom:4px}.sem button.c{width:100%}.sem [aria-pressed=true]{outline:3px solid var(--ink)}
+@media(max-width:800px){.sem{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}}
+.jj{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.jj button{padding:10px 2px}.jj button[aria-pressed=false]{background:var(--soft);color:var(--ink)}.h2c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+</style>
+<section id="v-emploi" hidden><div class="wrap page stackv" style="gap:40px">
+<div><h2>Mon emploi du temps</h2><p class="mut" id="e-info"></p><div class="sem" id="sem"></div></div>
+<div class="two"><form id="e-form" class="stackv"><h2 id="e-titre">Ajouter un cours</h2><div class="jj" id="e-jours" role="group" aria-label="Jour"></div><div><label for="e-mat">Matière</label><select id="e-mat"></select></div><div class="h2c"><div><label for="e-a">Début</label><input type="time" id="e-a" value="07:30" required></div><div><label for="e-b">Fin</label><input type="time" id="e-b" value="08:30" required></div></div><div class="row"><button id="e-ok">Ajouter</button><button type="button" class="alt" id="e-sup" hidden>Supprimer ce cours</button><button type="button" class="alt" id="e-non" hidden>Annuler</button></div><p class="msg" id="e-msg" role="status"></p></form>
+<div class="stackv"><h2>Ou prends-le en photo</h2><p class="mut">Kôrô lit ton emploi du temps et remplit la semaine. Vérifie les heures après.</p><label class="file"><span id="ed-apercu">Prendre ou choisir une photo</span><input type="file" id="ed-photo" accept="image/*"></label><div class="row"><button id="ed-go">Remplir ma semaine</button><button class="alt" id="ed-undo" hidden>Remettre l'ancien</button></div><p class="msg" id="ed-msg" role="status"></p></div></div>
+</div></section>
+
+<style>
+.quiz{max-width:720px}.opts{display:grid;gap:10px}.opts button{justify-content:flex-start;text-align:left;background:var(--soft);color:var(--ink);font-weight:400;padding:14px 16px}.opts .ok{outline:3px solid var(--ok)}.opts .ko{outline:3px solid var(--ko)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--link)}ul.pts{margin:0;padding-left:20px;display:grid;gap:8px;max-width:68ch}
+</style>
+<section id="v-quiz" hidden><div class="wrap page"><div class="quiz stackv" id="quiz" aria-live="polite"></div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,4vw,48px);align-items:start}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.file{position:relative;border:2px dashed var(--link);border-radius:12px;padding:18px;text-align:center;font-weight:700;color:var(--link);cursor:pointer;display:block}.file input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--link)}.file img{max-width:100%;max-height:200px;display:block;margin:0 auto 8px;border-radius:6px}
+.copy{border-left:3px solid var(--band);padding:4px 0 4px 20px;display:grid;gap:22px}.step p{white-space:pre-wrap}.step .why{color:var(--mut)}.step button{margin-top:8px;padding:6px 14px}.ans{font-size:20px;font-weight:700}
+.msg{color:var(--ko)}
+</style>
+<section id="v-explique" hidden><div class="wrap page two">
+<div class="stackv"><h2>Montre-moi l'exercice</h2><p class="mut">Prends l'énoncé en photo ou écris-le. Je t'explique chaque étape, et pourquoi on la fait.</p>
+<label class="file"><span id="ex-apercu">Prendre ou choisir une photo</span><input type="file" id="ex-photo" accept="image/*"></label>
+<label for="ex-txt">Ou écris l'énoncé, ou ce que tu n'as pas compris</label><textarea id="ex-txt" placeholder="Exemple : résoudre 2x² − 5x + 3 = 0"></textarea>
+<div class="row"><button id="ex-go">Explique-moi</button><button class="alt" id="ex-vide">Effacer</button></div><p class="msg" id="ex-msg" role="status"></p></div>
+<div class="copy" id="ex-out" aria-live="polite"></div>
+</div></section>
+
+<style>
+.ch{border-bottom:1px solid var(--line)}.ch summary{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:14px;align-items:center;padding:14px 0;cursor:pointer;list-style:none}.ch summary::-webkit-details-marker{display:none}.ch .in{padding:0 0 20px;display:grid;gap:14px}.ch small{display:block;color:var(--mut)}
+</style>
+<section id="v-fiches" hidden><div class="wrap page two">
+<div class="stackv"><h2>Transforme ton cours en fiche</h2><p class="mut">Photographie une page de ton cahier. Kôrô en fait une fiche et cinq questions, qui entrent dans tes révisions.</p>
+<label class="file"><span id="fi-apercu">Prendre ou choisir une photo</span><input type="file" id="fi-photo" accept="image/*"></label>
+<label for="fi-txt">Ou colle le texte du cours</label><textarea id="fi-txt"></textarea><div><button id="fi-go">Faire ma fiche</button></div><p class="msg" id="fi-msg" role="status"></p></div>
+<div><h2 id="fi-titre">Mes fiches</h2><div id="liste"></div><p class="mut" style="margin-top:16px"><small>Fiches de départ rédigées pour cette première version. Elles doivent être relues par des enseignants avant une diffusion large.</small></p></div>
+</div></section>
+
+<style>
+.day{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.day b:first-child{font-family:Gabarito,sans-serif}.day.ctl{background:var(--sun);color:#241038;padding-inline:12px;border-radius:10px;border:0}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style>
+<section id="v-plan" hidden><div class="wrap page two">
+<div class="stackv"><h2>J'ai un contrôle</h2><form id="c-form" class="stackv"><div><label for="c-mat">Matière</label><select id="c-mat"></select></div><div><label for="c-date">Date</label><input type="date" id="c-date" required></div><div><label for="c-sujet">Sur quoi ? (facultatif)</label><input id="c-sujet" maxlength="80"></div><div><button>Ajouter le contrôle</button></div></form><div id="ctrls" class="stackv"></div></div>
+<div class="stackv"><div><h2>Mes sept prochains jours</h2><p class="mut" id="p-exam"></p></div><div id="jours"></div></div>
+</div></section>
+</main>
+<script>{
+// Chapitre : id, classe, séries (facultatif), matière, titre, points, questions [énoncé, bonne réponse, fausse, fausse, explication]
+const B=[
+['6fr','6e','','Maths','Les fractions',['Une fraction a/b, c’est a parts d’un tout coupé en b parts égales.','On ne change pas une fraction si on multiplie (ou divise) le haut et le bas par le même nombre.','Pour additionner deux fractions de même dénominateur, on additionne les numérateurs et on garde le dénominateur.'],[
+['Quelle fraction est égale à 1/2 ?','3/6','2/6','3/5','On multiplie le haut et le bas par 3 : 1×3 = 3 et 2×3 = 6.'],['Combien font 2/7 + 3/7 ?','5/7','5/14','6/7','Même dénominateur : on garde 7 et on fait 2 + 3.'],['Quelle fraction est plus grande que 1 ?','9/8','7/8','8/9','Le numérateur 9 dépasse le dénominateur 8.'],['Le quart de 20, c’est…','5','4','10','20 ÷ 4 = 5.']]],
+['6ph','6e','','Français','Les types de phrases',['La phrase déclarative donne une information. Elle finit par un point.','La phrase interrogative pose une question.','La phrase injonctive donne un ordre ou un conseil.'],[
+['« Range ton cahier. » est une phrase…','injonctive','déclarative','interrogative','Elle donne un ordre.'],['« Awa part à Bouaké. » est une phrase…','déclarative','injonctive','interrogative','Elle donne une information.'],['Quelle phrase est interrogative ?','Viens-tu demain ?','Viens demain !','Tu viens demain.','Elle pose une question et le sujet est inversé.'],['Quel est souvent le mode du verbe dans une phrase injonctive ?','L’impératif','L’imparfait','Le futur antérieur','Range, viens, écoute : ce sont des impératifs.']]],
+['6ci','6e','','Histoire-Géo','La Côte d’Ivoire, repères',['Yamoussoukro est la capitale politique depuis 1983. Abidjan est la capitale économique.','Le pays est bordé au sud par l’océan Atlantique (golfe de Guinée).','Ses cinq voisins : Liberia, Guinée, Mali, Burkina Faso, Ghana.'],[
+['Quelle est la capitale politique ?','Yamoussoukro','Abidjan','Bouaké','Elle l’est depuis 1983.'],['Quel pays borde la Côte d’Ivoire à l’est ?','Le Ghana','Le Liberia','Le Mali','Le Ghana est à l’est, le Liberia à l’ouest.'],['Combien de pays voisins a-t-elle ?','Cinq','Quatre','Six','Liberia, Guinée, Mali, Burkina Faso, Ghana.'],['Au sud, on trouve…','l’océan Atlantique','l’océan Indien','la mer Rouge','Le golfe de Guinée fait partie de l’Atlantique.']]],
+['5re','5e','','Maths','Les nombres relatifs',['Deux nombres de même signe : on additionne et on garde le signe.','Deux signes différents : on soustrait, et on prend le signe du plus éloigné de zéro.','Soustraire un nombre, c’est ajouter son opposé.'],[
+['(−3) + (−5) = ?','−8','8','−2','Même signe : 3 + 5 = 8, on garde le moins.'],['(−7) + 4 = ?','−3','3','−11','Signes différents : 7 − 4 = 3, et 7 est le plus loin de zéro.'],['6 − (−2) = ?','8','4','−8','Soustraire −2, c’est ajouter 2.'],['Lequel est le plus petit ?','−9','−2','0','Plus un négatif est loin de zéro, plus il est petit.']]],
+['5co','5e','','Français','COD et COI',['Le COD suit le verbe sans préposition : on pose « qui ? » ou « quoi ? ».','Le COI suit une préposition : « à qui ? », « de quoi ? ».','Me, te, le, lui, leur peuvent être compléments et se placent avant le verbe.'],[
+['« Koffi lit un roman. » : « un roman » est…','COD','COI','sujet','Koffi lit quoi ? Un roman.'],['« Elle parle à sa mère. » : « à sa mère » est…','COI','COD','attribut','Elle parle à qui ? Il y a la préposition « à ».'],['« Je lui écris. » : « lui » est…','COI','COD','sujet','J’écris à qui ? À lui.'],['Quel verbe se construit avec un COD ?','manger','obéir','ressembler','On mange quelque chose ; on obéit à, on ressemble à.']]],
+['5an','5e','','Anglais','Present simple ou continuous',['Present simple : habitudes et vérités générales.','Present continuous : ce qui se passe maintenant, be + verbe-ing.','À la 3e personne du singulier du present simple, on ajoute un s.'],[
+['She ___ to school every day.','goes','go','is going','Every day marque l’habitude, et she demande -es.'],['Look! They ___ football.','are playing','play','plays','Look! montre que ça se passe maintenant.'],['___ you like rice?','Do','Are','Does','Avec like et you, on emploie do.'],['He ___ coffee. (négation)','doesn’t drink','don’t drink','isn’t drink','He prend doesn’t suivi de la base verbale.']]],
+['4li','4e','','Maths','Développer et réduire',['k(a + b) = ka + kb.','(a + b)(c + d) = ac + ad + bc + bd.','Un signe moins devant une parenthèse change tous les signes à l’intérieur.'],[
+['3(x + 4) = ?','3x + 12','3x + 4','3x + 7','Le 3 multiplie les deux termes.'],['5x − 2x = ?','3x','3','7x','On soustrait les coefficients : 5 − 2 = 3.'],['−(x − 6) = ?','−x + 6','−x − 6','x − 6','Le moins change tous les signes.'],['(x + 1)(x + 2) = ?','x² + 3x + 2','x² + 2','x² + 2x + 3','x² + 2x + x + 2, puis on réduit.']]],
+['4mv','4e','','Physique-Chimie','La masse volumique',['ρ = m / V : la masse divisée par le volume.','Dans ρ = m/V, si m est en g et V en cm³, ρ est en g/cm³.','L’eau vaut 1 g/cm³. Un corps homogène plus dense qu’elle coule.'],[
+['Un objet de 200 g occupe 100 cm³. Sa masse volumique ?','2 g/cm³','0,5 g/cm³','300 g/cm³','200 ÷ 100 = 2.'],['Quelle est la masse de 50 cm³ d’eau ?','50 g','5 g','500 g','m = ρ × V = 1 × 50.'],['Un bois à 0,7 g/cm³ posé sur l’eau…','flotte','coule','fond','0,7 est plus petit que 1.'],['La bonne formule est…','ρ = m/V','ρ = V/m','ρ = m × V','C’est la masse d’une unité de volume.']]],
+['4pa','4e','','Français','Voix active, voix passive',['À la voix passive, le sujet subit l’action.','Le COD de l’actif devient le sujet du passif.','Passif = être (au temps du verbe actif) + participe passé accordé.'],[
+['Passif de « Le chat mange la souris. »','La souris est mangée par le chat.','La souris a mangé le chat.','La souris mange le chat.','« Mange » est au présent, donc « est » + « mangée ».'],['Quelle phrase est au passif ?','Le pont sera construit par la mairie.','Il est parti tôt.','La mairie construira le pont.','Le pont subit l’action. « Est parti » est un passé composé.'],['Passif de « On ferma la porte. »','La porte fut fermée.','La porte est fermée.','La porte était fermée.','« Ferma » est au passé simple, donc « fut ».'],['Le complément d’agent est souvent introduit par…','par','pour','sans','Mangée par le chat.']]],
+['3py','3e','','Maths','Le théorème de Pythagore',['Dans un triangle rectangle : hypoténuse² = somme des carrés des deux autres côtés.','L’hypoténuse est le côté le plus long, en face de l’angle droit.','Réciproque : si l’égalité est vraie, le triangle est rectangle.'],[
+['Côtés de l’angle droit : 3 et 4. Hypoténuse ?','5','7','25','√(9 + 16) = √25 = 5.'],['Hypoténuse 13, un côté 5. L’autre côté ?','12','8','18','√(169 − 25) = √144 = 12.'],['Un triangle 6, 8, 10 est…','rectangle','équilatéral','isocèle','36 + 64 = 100 = 10².'],['L’hypoténuse est en face…','de l’angle droit','du plus petit angle','de la base','C’est toujours le côté opposé à l’angle droit.']]],
+['3id','3e','','Maths','Les identités remarquables',['(a + b)² = a² + 2ab + b².','(a − b)² = a² − 2ab + b².','(a + b)(a − b) = a² − b².'],[
+['(x + 3)² = ?','x² + 6x + 9','x² + 9','x² + 3x + 9','Ne pas oublier le double produit : 2 × x × 3.'],['x² − 16 = ?','(x + 4)(x − 4)','(x − 4)²','(x − 8)(x + 2)','a² − b² avec b = 4.'],['(2x − 1)² = ?','4x² − 4x + 1','4x² − 1','2x² − 4x + 1','(2x)² = 4x² et 2 × 2x × 1 = 4x.'],['101 × 99 = ?','9 999','10 001','9 989','(100 + 1)(100 − 1) = 10 000 − 1.']]],
+['3po','3e','','Physique-Chimie','Poids et masse',['P = m × g, avec P en newtons (N) et m en kilogrammes (kg).','La masse ne change pas selon le lieu. Le poids, oui.','Sur Terre, g vaut environ 10 N/kg.'],[
+['Poids d’un élève de 50 kg (g = 10 N/kg) ?','500 N','5 N','50 N','50 × 10 = 500.'],['Sur la Lune, la masse d’un objet…','reste la même','est divisée par 6','devient nulle','C’est le poids qui change.'],['L’appareil qui mesure le poids est…','le dynamomètre','la balance','le baromètre','La balance donne la masse.'],['L’unité du poids est…','le newton','le kilogramme','le joule','Le poids est une force.']]],
+['3hi','3e','','Histoire-Géo','L’indépendance de la Côte d’Ivoire',['Le RDA est créé à Bamako en octobre 1946. Félix Houphouët-Boigny en est le président.','La loi du 11 avril 1946 abolit le travail forcé.','L’indépendance est proclamée le 7 août 1960.'],[
+['Date de l’indépendance ?','7 août 1960','4 décembre 1958','11 avril 1946','Le 4 décembre 1958, c’est la proclamation de la République.'],['Qui a été le premier président ?','Félix Houphouët-Boigny','Henri Konan Bédié','Modibo Keïta','Il dirige le pays de 1960 à 1993.'],['La loi d’avril 1946 a aboli…','le travail forcé','l’impôt','le franc CFA','On l’appelle loi Houphouët-Boigny.'],['Où le RDA a-t-il été fondé ?','Bamako','Abidjan','Dakar','Au congrès d’octobre 1946.']]],
+['3an','3e','','Anglais','The passive voice',['Passif = be + participe passé.','C’est be qui porte le temps : is made, was made, will be made.','L’agent est introduit par by.'],[
+['Cocoa ___ in Côte d’Ivoire.','is grown','grows','is growing','Be au présent + participe passé de grow.'],['The school ___ in 1990.','was built','is built','built','1990 est passé, donc was.'],['The book was written ___ Bernard Dadié.','by','from','of','By introduit l’agent.'],['Passif de “They will clean the room.”','The room will be cleaned.','The room is cleaned.','The room will clean.','Will be + participe passé.']]],
+['3th','3e','','Maths','Le théorème de Thalès',['Dans un triangle ABC, avec M sur [AB], N sur [AC] et (MN) parallèle à (BC) : AM/AB = AN/AC = MN/BC.','Il sert à calculer une longueur quand on a deux droites parallèles.','Réciproque : si AM/AB = AN/AC, avec les points dans le même ordre, alors (MN) et (BC) sont parallèles.'],[
+['(MN) // (BC), AM = 2, AB = 6, AC = 9. AN = ?','3','4,5','12','AN = 9 × 2/6 = 3.'],['(MN) // (BC), AM/AB = 1/2 et BC = 10. MN = ?','5','20','2','MN = 10 × 1/2.'],['Pour utiliser Thalès, il faut…','deux droites parallèles','un angle droit','un triangle isocèle','L’angle droit, c’est pour Pythagore.'],['AM/AB = 2/5 et AN/AC = 4/10, points dans le même ordre. Alors…','(MN) // (BC)','(MN) ⊥ (BC)','on ne peut rien dire','4/10 = 2/5 : les rapports sont égaux, c’est la réciproque.']]],
+['3su','3e','','Français','Les propositions subordonnées',['La relative complète un nom. Elle commence par qui, que, dont, où…','La complétive complète souvent un verbe. Elle commence par « que ».','La circonstancielle indique le temps, la cause, le but, la conséquence…'],[
+['« Le livre que je lis est long. » : la subordonnée est…','relative','complétive','circonstancielle','Elle complète le nom « livre ».'],['« Je pense que tu réussiras. » : la subordonnée est…','complétive','relative','circonstancielle','Elle complète le verbe « pense » : je pense quoi ?'],['« Il reste parce qu’il pleut. » exprime…','la cause','le but','la conséquence','« Parce que » donne la raison.'],['Après « afin que », on emploie…','le subjonctif','l’indicatif','l’infinitif','Afin qu’il vienne : le but demande le subjonctif.']]],
+['3pu','3e','','Physique-Chimie','Puissance et énergie électriques',['P = U × I, avec P en watts, U en volts, I en ampères (pour un appareil qui chauffe ou une lampe à filament).','E = P × t. Avec P en watts et t en secondes, E est en joules.','1 kWh = 3 600 000 J.'],[
+['Une lampe sous 220 V est traversée par 0,5 A. Sa puissance ?','110 W','440 W','220,5 W','220 × 0,5 = 110.'],['Un fer de 1 000 W marche 2 h. Énergie consommée ?','2 kWh','500 kWh','2 000 kWh','1 kW × 2 h = 2 kWh.'],['L’unité de la puissance est…','le watt','le joule','le volt','Le joule est l’unité de l’énergie.'],['Un appareil de 60 W marche 10 s. Énergie ?','600 J','6 J','70 J','60 × 10 = 600.']]],
+['3di','3e','','SVT','La digestion',['La digestion transforme les aliments en nutriments assez petits pour passer dans le sang.','Les enzymes digestives font cette transformation : l’amylase de la salive agit sur l’amidon.','Les nutriments passent dans le sang et la lymphe au niveau de l’intestin grêle : c’est l’absorption.'],[
+['Où se fait surtout l’absorption des nutriments ?','Dans l’intestin grêle','Dans l’estomac','Dans la bouche','Ses villosités offrent une très grande surface.'],['L’amylase de la salive agit sur…','l’amidon','les protéines','les lipides','Elle le transforme en sucres plus simples.'],['La digestion complète des protéines donne…','des acides aminés','du glucose','des acides gras','Le glucose vient de l’amidon, les acides gras des lipides.'],['Une enzyme sert à…','accélérer une transformation','stocker l’énergie','transporter l’oxygène','C’est un catalyseur biologique.']]],
+['2dr','2nde','','Maths','Équations de droites',['Une droite non verticale a une équation y = ax + b.','a est le coefficient directeur : a = (yB − yA) / (xB − xA).','Deux droites non verticales sont parallèles si elles ont le même a.'],[
+['Coefficient directeur de la droite passant par A(1;2) et B(3;8) ?','3','6','1/3','(8 − 2) / (3 − 1) = 6/2 = 3.'],['y = 2x − 5 coupe l’axe des ordonnées en…','−5','2','5','Pour x = 0, y = −5.'],['Une parallèle à y = 4x + 1 est…','y = 4x − 7','y = −4x + 1','y = x + 4','Même coefficient directeur, 4.'],['Le point (2;1) est sur…','y = x − 1','y = x + 1','y = 2x','2 − 1 = 1.']]],
+['2at','2nde','','Physique-Chimie','La structure de l’atome',['Un atome a un noyau (protons et neutrons) et des électrons autour.','Z est le nombre de protons. A est le nombre de nucléons. Neutrons = A − Z.','Un atome est neutre : autant d’électrons que de protons.'],[
+['Le sodium a Z = 11 et A = 23. Combien de neutrons ?','12','11','34','23 − 11 = 12.'],['Un ion Na⁺ a…','perdu un électron','gagné un électron','perdu un proton','Une charge positive : il manque un électron.'],['Des isotopes ont le même…','Z','A','nombre de neutrons','Même élément, donc même nombre de protons.'],['La charge du noyau est…','positive','négative','nulle','Il contient les protons.']]],
+['2fi','2nde','','Français','Les figures de style',['Comparaison : rapprochement avec un outil (comme, tel).','Métaphore : rapprochement sans outil de comparaison.','Personnification : on prête un trait humain à une chose. Hyperbole : on exagère.'],[
+['« Il court comme une gazelle. »','Comparaison','Métaphore','Hyperbole','Il y a l’outil « comme ».'],['« Cet homme est un lion. »','Métaphore','Comparaison','Personnification','Aucun outil de comparaison.'],['« Le vent murmure. »','Personnification','Hyperbole','Comparaison','Murmurer est une action humaine.'],['« J’ai mille choses à te dire. »','Hyperbole','Métaphore','Personnification','C’est une exagération.']]],
+['2ce','2nde','','SVT','La cellule',['Toute cellule a une membrane et un cytoplasme.','La cellule eucaryote a un noyau. La bactérie, procaryote, n’en a pas.','La cellule végétale a en plus une paroi, souvent des chloroplastes et une grande vacuole.'],[
+['Une cellule sans noyau est…','procaryote','eucaryote','végétale','C’est le cas des bactéries.'],['La photosynthèse se fait dans…','les chloroplastes','les mitochondries','le noyau','Ils contiennent la chlorophylle.'],['Une cellule animale n’a pas de…','paroi','membrane','cytoplasme','La paroi est propre aux végétaux, entre autres.'],['L’ADN d’une cellule eucaryote est surtout dans…','le noyau','la vacuole','la paroi','Le noyau contient les chromosomes.']]],
+['1de','1re','','Maths','Le second degré',['Pour ax² + bx + c : Δ = b² − 4ac.','Δ > 0 : deux solutions, x = (−b ± √Δ) / 2a. Δ = 0 : une seule. Δ < 0 : aucune solution réelle.','Le trinôme a le signe de a, sauf entre ses racines.'],[
+['Δ de x² − 5x + 6 ?','1','49','−1','25 − 24 = 1.'],['Solutions de x² − 5x + 6 = 0 ?','2 et 3','−2 et −3','1 et 6','(5 ± 1) / 2.'],['x² + x + 1 = 0 a…','aucune solution réelle','une solution','deux solutions','Δ = 1 − 4 = −3.'],['Somme des racines de 2x² − 8x + 3 ?','4','8','3/2','−b/a = 8/2 = 4.']]],
+['1ec','1re','CD','Physique-Chimie','L’énergie cinétique',['Ec = ½ m v², avec m en kg, v en m/s, Ec en joules.','Pour passer de km/h à m/s, on divise par 3,6.','La variation d’énergie cinétique est égale à la somme des travaux des forces.'],[
+['Ec d’un corps de 2 kg à 3 m/s ?','9 J','6 J','18 J','½ × 2 × 9 = 9.'],['Si la vitesse double, Ec est multipliée par…','4','2','8','v est au carré.'],['72 km/h = ?','20 m/s','25,9 m/s','7,2 m/s','72 ÷ 3,6 = 20.'],['Une force perpendiculaire au déplacement a un travail…','nul','maximal','négatif','W = F × d × cos 90° = 0.']]],
+['1ar','1re','','Français','L’argumentation',['La thèse est l’idée défendue.','L’argument est une raison qui soutient la thèse. L’exemple l’illustre.','Concéder, c’est admettre un point adverse pour mieux répondre.'],[
+['L’idée que l’auteur défend, c’est…','la thèse','l’exemple','le thème','Le thème est le sujet dont on parle.'],['« Certes… mais… » marque…','une concession','une cause','une conséquence','On admet, puis on répond.'],['Un fait précis qui illustre est…','un exemple','une thèse','une concession','Il rend l’argument concret.'],['« Par conséquent » introduit…','une conséquence','une opposition','une cause','Il annonce un résultat.']]],
+['1an','1re','','Anglais','Conditionals',['Type 1 (possible) : if + present, will + verbe.','Type 2 (imaginaire) : if + past, would + verbe.','Type 3 (passé non réalisé) : if + past perfect, would have + participe passé.'],[
+['If it rains, we ___ at home.','will stay','would stay','stayed','Type 1 : présent, puis will.'],['If I were rich, I ___ a school.','would build','will build','build','Type 2 : situation imaginaire.'],['If she had worked, she ___.','would have passed','will pass','would pass','Type 3 : c’est du passé.'],['If I ___ you, I would revise.','were','am','will be','On dit if I were you.']]],
+['Tde','Tle','','Maths','Les dérivées',['(xⁿ)′ = n xⁿ⁻¹. (uv)′ = u′v + uv′. (u/v)′ = (u′v − uv′) / v².','f′ positive sur un intervalle : f croissante. f′ négative : f décroissante.','Tangente en a : y = f′(a)(x − a) + f(a).'],[
+['Dérivée de x³ − 2x ?','3x² − 2','x² − 2','3x² − 2x','On applique n xⁿ⁻¹ terme à terme.'],['Dérivée de ln x sur ]0 ; +∞[ ?','1/x','eˣ','−1/x²','C’est une dérivée à connaître par cœur.'],['Tangente à y = x² en x = 1 ?','y = 2x − 1','y = 2x + 1','y = x','f′(1) = 2 et f(1) = 1 : y = 2(x − 1) + 1.'],['Si f′ < 0 sur I, alors f est…','décroissante sur I','négative sur I','croissante sur I','Le signe de f′ donne le sens de variation.']]],
+['Tln','Tle','','Maths','Le logarithme népérien',['ln est définie sur ]0 ; +∞[, avec ln 1 = 0 et ln e = 1.','ln(ab) = ln a + ln b. ln(a/b) = ln a − ln b. ln(aⁿ) = n ln a.','ln x = k équivaut à x = eᵏ.'],[
+['ln 6 = ?','ln 2 + ln 3','ln 2 × ln 3','ln 12 − ln 6','6 = 2 × 3, et ln change le produit en somme.'],['Solution de ln x = 2 ?','e²','2e','ln 2','x = eᵏ avec k = 2.'],['ln 8 = ?','3 ln 2','8 ln 1','2 ln 3','8 = 2³.'],['ln x < 0 quand…','0 < x < 1','x < 0','x > 1','ln est croissante et ln 1 = 0.']]],
+['Tne','Tle','CD','Physique-Chimie','Les lois de Newton',['Première loi : si la somme des forces est nulle, le centre d’inertie est au repos ou en mouvement rectiligne uniforme.','Deuxième loi : ΣF = m a.','En chute libre sans frottement, a = g, quelle que soit la masse.'],[
+['Un corps de 2 kg soumis à une force résultante de 10 N a une accélération de…','5 m/s²','20 m/s²','0,2 m/s²','a = F/m = 10/2.'],['Si ΣF = 0 et que le corps bouge, son mouvement est…','rectiligne uniforme','accéléré','circulaire','C’est la première loi.'],['En chute libre, l’accélération dépend…','du lieu','de la masse','de la forme','Elle vaut g, qui varie avec le lieu.'],['La réaction de la table sur un livre…','est exercée par la table','est exercée par le livre','est le poids du livre','Troisième loi : ne pas la confondre avec le poids.']]],
+['Tme','Tle','D','SVT','La méiose',['La méiose donne quatre cellules haploïdes à partir d’une cellule diploïde.','Première division : séparation des chromosomes homologues. Deuxième : séparation des chromatides.','Le brassage intrachromosomique a lieu en prophase I, l’interchromosomique en anaphase I.'],[
+['La méiose donne…','4 cellules à n','2 cellules à 2n','4 cellules à 2n','Deux divisions, et le nombre de chromosomes est réduit de moitié.'],['Le crossing-over a lieu en…','prophase I','métaphase II','anaphase II','Les homologues sont alors appariés.'],['Chez l’humain, un gamète a…','23 chromosomes','46 chromosomes','22 chromosomes','n = 23.'],['En anaphase I, ce sont… qui se séparent.','les homologues','les chromatides','les gamètes','Les chromatides se séparent en anaphase II.']]],
+['Tph','Tle','','Philosophie','Réussir la dissertation',['Introduction : amener le sujet, définir les termes, poser le problème.','Développement : chaque partie défend une idée, avec argument et référence expliquée.','Conclusion : bilan, puis réponse claire au problème.'],[
+['Le problème, c’est…','la difficulté que le sujet cache','le sujet recopié','la réponse finale','Il montre pourquoi la question se pose.'],['« Je pense, donc je suis » est de…','Descartes','Sartre','Platon','Discours de la méthode, 1637.'],['« L’existence précède l’essence » est de…','Sartre','Kant','Descartes','C’est la thèse de l’existentialisme de Sartre.'],['Une citation doit être…','expliquée','laissée seule','la plus longue possible','Sans explication, elle ne prouve rien.']]]
+].map(([id,k,s,m,t,p,q])=>({id,k,s,m,t,p,q}));
+const CL=['6e','5e','4e','3e','2nde','1re A','1re C','1re D','Tle A','Tle C','Tle D'];
+const MAT=['Maths','Français','Anglais','Physique-Chimie','SVT','Histoire-Géo','Philosophie','Espagnol','Allemand','EDHC','Autre'];
+const DEMO={demo:1,titre:'L’échelle contre le mur',matiere:'Maths',enonce:'Une échelle de 5 m est posée contre un mur. Son pied est à 3 m du mur. À quelle hauteur touche-t-elle le mur ?',etapes:[{titre:'Je fais le dessin',texte:'Le mur, le sol et l’échelle forment un triangle. L’échelle est le grand côté.',pourquoi:'Le mur est vertical et le sol horizontal : il y a un angle droit. Donc on peut utiliser Pythagore.'},{titre:'J’écris l’égalité',texte:'5² = 3² + h²',pourquoi:'L’échelle est en face de l’angle droit, c’est l’hypoténuse. Elle est seule de son côté.'},{titre:'Je calcule h',texte:'h² = 25 − 9 = 16\nh = √16 = 4',pourquoi:'On cherche un petit côté, alors on soustrait.'}],reponse:'L’échelle touche le mur à 4 m de hauteur.',piege:'Additionner 25 et 9. On additionne seulement quand on cherche l’hypoténuse.',exercice:'Une échelle de 10 m a son pied à 6 m du mur. Quelle hauteur atteint-elle ?'};
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d},jour=()=>iso(new Date()),ecart=s=>Math.round((new Date(s+'T12:00')-plus(0))/864e5);
+const jolie=s=>new Date(s+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const vide={maj:0,classe:'3e',box:{},jours:[],ctrl:[],mes:[],plus:{},edt:[],coul:'orange'};
+let S={...vide};try{S={...vide,...JSON.parse(localStorage.getItem('koro')||'{}')}}catch{}
+let doc=null,pret=false,tm,ecrit=Promise.resolve();
+const envoie=()=>{if(pret)ecrit=ecrit.then(()=>doc.set({json:JSON.stringify(S),maj:S.maj})).catch(()=>{})};
+const garde=()=>{S.maj=Date.now();try{localStorage.setItem('koro',JSON.stringify(S))}catch{}clearTimeout(tm);tm=setTimeout(envoie,800)};
+const qs=c=>c.q.concat(S.plus[c.id]||[]);
+const chaps=()=>{const[k,s]=S.classe.split(' ');return S.mes.concat(B.filter(c=>c.k===k&&(!c.s||c.s.includes(s))))};
+const sait=c=>{const q=qs(c);return q.length?q.reduce((a,_,i)=>a+Math.min(S.box[c.id+':'+i]?.b||0,3)/3,0)/q.length:0};
+const futurs=()=>S.ctrl.filter(c=>c.d>=jour()).sort((a,b)=>a.d<b.d?-1:1);
+const prio=()=>{const f=futurs();return chaps().map(c=>{const t=f.find(x=>x.m===c.m);return{c,n:sait(c)*10-(t&&ecart(t.d)<=10?40-ecart(t.d):0)}}).sort((a,b)=>a.n-b.n).map(x=>x.c)};
+const revoir=()=>chaps().flatMap(c=>qs(c).map((_,i)=>({c,i}))).filter(({c,i})=>{const b=S.box[c.id+':'+i];return b&&b.d<=jour()});
+const serie=()=>{let n=0,i=S.jours.includes(jour())?0:-1;while(S.jours.includes(iso(plus(i)))){n++;i--}return n};
+const exam=()=>{const x=S.classe==='3e'?['BEPC','2027-07-05','du 5 au 9 juillet 2027']:S.classe.startsWith('Tle')?['bac','2027-06-14','du 14 au 18 juin 2027']:null;return x&&ecart(x[1])>=0?x:null};
+// emploi du temps
+const JR=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],ME=[...MAT.slice(0,-1),'EPS','Musique','Arts plastiques','TICE','Autre'];
+const KO=['#ffd23f','#ffb3d1','#a9e5ff','#c9b6ff','#b6efb0','#ffc49b','#d9d4e3','#ffe59a','#bfe9df','#f5c6f0','#ffb0a8','#cde08a','#e6c9a8','#b9ccff','#e3e0ea'],kl=m=>KO[Math.max(0,ME.indexOf(m))];
+const tri=l=>l.slice().sort((a,b)=>a.a<b.a?-1:1),du=(j,l=S.edt)=>tri(l.filter(c=>c.j===j)),min=h=>+h.slice(0,2)*60+ +h.slice(3),hm=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const suivant=i=>{if(!S.edt.length)return null;for(let k=1;k<8;k++){const j=plus(i+k).getDay(),l=du(j);if(l.length)return{j,k,l,m:[...new Set(l.map(c=>c.m))]}}};
+const prog=()=>{const f=futurs(),p=prio(),vu=new Set(),out=[];for(let i=0;i<7;i++){const d=iso(plus(i)),s=suivant(i),h=du(plus(i).getDay()).reduce((a,c)=>a+min(c.b)-min(c.a),0)/60,nb=S.edt.length&&h<6?2:1,l=[];
+ const met=(m,q,t)=>{if(l.length>=nb||l.some(x=>x.m===m))return;const g=p.filter(c=>c.m===m),c=g.find(c=>!vu.has(c.id))||g[0];if(c)vu.add(c.id);l.push({m,c,q,t:t||c?.t||'Relis ton cours et fais-en une fiche'})};
+ f.filter(c=>c.d>d&&ecart(c.d)-i<=4).forEach(c=>met(c.m,'contrôle '+JR[new Date(c.d+'T12:00').getDay()],c.s));
+ if(s){const o=s.m.filter(m=>MAT.includes(m)&&m!=='Autre');const a=o.filter(m=>p.some(c=>c.m===m)),rg=m=>out.filter(x=>x.l.some(y=>y.m===m)).length;a.sort((x,y)=>rg(x)-rg(y));a.concat(o.filter(m=>!a.includes(m))).forEach(m=>met(m,'cours '+(s.k===1&&!i?'demain':JR[s.j])))}
+ p.filter(c=>!vu.has(c.id)).concat(p).forEach(c=>met(c.m,''));out.push({d,h,l,s})}return out};
+let EJ=1,EM=null,AV=null;
+const EX=[[1,'07:30','09:30','Maths'],[1,'09:45','11:45','Français'],[1,'14:30','16:30','Anglais'],[2,'07:30','09:30','Physique-Chimie'],[2,'09:45','10:45','Histoire-Géo'],[3,'07:30','09:30','SVT'],[3,'09:45','11:45','Maths'],[4,'07:30','09:30','Français'],[4,'14:30','16:30','EPS'],[5,'07:30','09:30','Anglais'],[5,'09:45','11:45','Histoire-Géo']].map(([j,a,b,m])=>({j,a,b,m}));
+$('e-mat').innerHTML=ME.map(m=>`<option>${m}</option>`).join('');
+const emploi=()=>{const v=S.edt.length,l=v?S.edt:EX;$('e-info').textContent=v?'Touche un cours pour le modifier. Chaque soir, Kôrô te prépare pour le lendemain.':'Voici un exemple. Ajoute ton premier cours et il laisse la place au tien.';
+ $('sem').innerHTML=[1,2,3,4,5,6].map(j=>`<div><h3>${JR[j]}</h3>${du(j,l).map(c=>v?`<button class="c" style="--k:${kl(c.m)};background:var(--k);color:#241038" data-id="${E(c.id)}" aria-pressed="${EM===c.id}">${E(c.m)}<small>${c.a} à ${c.b}</small></button>`:`<div class="c" style="--k:${kl(c.m)};opacity:.6">${E(c.m)}<small>${c.a} à ${c.b}</small></div>`).join('')||'<small class="mut">Pas de cours</small>'}</div>`).join('');
+ $('e-jours').innerHTML=[1,2,3,4,5,6].map(j=>`<button type="button" data-j="${j}" aria-label="${JR[j]}" aria-pressed="${EJ===j}">${JR[j].slice(0,3)}</button>`).join('');
+ $('e-titre').textContent=EM?'Modifier ce cours':'Ajouter un cours';$('e-ok').textContent=EM?'Enregistrer':'Ajouter';$('e-sup').hidden=$('e-non').hidden=!EM};
+$('e-jours').onclick=e=>{const b=e.target.closest('button');if(b){EJ=+b.dataset.j;const l=du(EJ).at(-1);if(!EM){$('e-a').value=l?l.b:'07:30';$('e-b').value=hm(min($('e-a').value)+60)}emploi()}};
+$('sem').onclick=e=>{const b=e.target.closest('button'),c=b&&S.edt.find(x=>x.id===b.dataset.id);if(c){EM=c.id;EJ=c.j;$('e-mat').value=c.m;$('e-a').value=c.a;$('e-b').value=c.b;emploi();$('e-form').scrollIntoView({block:'center'})}};
+$('e-form').onsubmit=e=>{e.preventDefault();const a=$('e-a').value,b=$('e-b').value,m=$('e-mat').value,g=$('e-msg');if(b<=a){g.textContent='L’heure de fin doit être après le début.';return}
+ const x=du(EJ).find(c=>c.id!==EM&&c.a<b&&c.b>a);if(x){g.textContent=`Tu as déjà ${x.m} de ${x.a} à ${x.b} ce jour-là.`;return}
+ g.textContent='';S.edt=S.edt.filter(c=>c.id!==EM).concat({id:EM||'e'+Date.now(),j:EJ,a,b,m});if(!EM){$('e-a').value=b;$('e-b').value=hm(min(b)+min(b)-min(a))}EM=null;garde();emploi()};
+$('e-sup').onclick=()=>{S.edt=S.edt.filter(c=>c.id!==EM);EM=null;garde();emploi()};$('e-non').onclick=()=>{EM=null;$('e-msg').textContent='';emploi()};
+$('ed-undo').onclick=()=>{if(AV)S.edt=AV;AV=null;$('ed-undo').hidden=true;$('ed-msg').textContent='';garde();emploi()};
+$('ed-go').onclick=async()=>{const b=$('ed-go'),g=$('ed-msg');if(!photo.ed){g.textContent='Choisis d’abord une photo.';return}b.disabled=true;b.textContent='Je lis…';g.textContent='';
+ try{const r=await demande(`Lis cet emploi du temps scolaire. Ne devine pas ce qui est illisible. Réponds en JSON : {"erreur":"","cours":[{"jour":"lundi","debut":"07:30","fin":"08:30","matiere":"une parmi ${ME.join(', ')}"}]}. Heures sur 24 h au format HH:MM. Fusionne les heures qui se suivent dans la même matière.`,photo.ed,1);
+  const ok=/^([01]\d|2[0-3]):[0-5]\d$/,l=(Array.isArray(r.cours)?r.cours:[]).map((c,i)=>({id:'e'+Date.now()+i,j:JR.indexOf(String(c.jour).toLowerCase()),a:String(c.debut),b:String(c.fin),m:ME.includes(c.matiere)?c.matiere:'Autre'})).filter(c=>c.j>0&&ok.test(c.a)&&ok.test(c.b)&&c.a<c.b);
+  if(r.erreur||!l.length){g.textContent=r.erreur||'Je n’ai pas bien lu. Reprends la photo bien à plat, avec de la lumière.';return}
+  AV=S.edt;S.edt=l;EM=null;garde();emploi();$('ed-undo').hidden=false;g.textContent=l.length+' cours ajoutés. Vérifie les heures.';$('v-emploi').scrollIntoView()}catch(e){g.textContent=erreur(e)}finally{b.disabled=false;b.textContent='Remplir ma semaine'}};
+const CO={orange:'#ff8a1f',rose:'#ff6aa8',violet:'#6a35e8',turquoise:'#22c7c9'},teinte=()=>{document.documentElement.dataset.c=S.coul;$('coul').innerHTML=Object.keys(CO).map(c=>`<button data-c="${c}" aria-label="${c}" aria-pressed="${S.coul===c}" style="background:${CO[c]}"></button>`).join('')};
+$('coul').onclick=e=>{const b=e.target.closest('button');if(b){S.coul=b.dataset.c;garde();teinte()}};
+// accueil
+const soir=()=>{teinte();const f=S.jours.includes(jour()),g=prog()[0],u=g.l.find(x=>x.c),c=u?.c||prio()[0],n=g.s,t=futurs()[0],x=exam();
+ $('ce-titre').textContent=f?'C’est fait pour aujourd’hui':'Ce soir, '+c.m+'\u00a0: '+c.t;
+ $('ce-txt').textContent=f?'Tu peux t’arrêter là, ou refaire un tour. Prochain chapitre : '+c.t+'.':(t?'Contrôle de '+t.m+(ecart(t.d)?' dans '+ecart(t.d)+' jour'+(ecart(t.d)>1?'s':''):' aujourd’hui')+'. ':'')+(u?.q.startsWith('cours')?'Tu as '+c.m+' '+u.q.slice(6)+'. ':'')+'Une fiche à lire, puis des questions. Quinze minutes et tu es tranquille.';
+ $('demain').innerHTML=n?`<h2>${n.k===1?'Demain':'Prochains cours'}, ${JR[n.j]}</h2><div class="cours">${n.l.map(c=>`<div class="c" style="--k:${kl(c.m)}">${E(c.m)}<small>${c.a} à ${c.b}</small></div>`).join('')}</div>`:'<div class="stackv"><h2>Mets ton emploi du temps</h2><p>Kôrô regarde tes cours du lendemain et te dit quoi préparer chaque soir.</p><div><a class="btn" href="#emploi">Remplir mon emploi du temps</a></div></div>';$('go').textContent=f?'Faire un tour de plus':'Commencer mes 15 minutes';$('f-serie').textContent=serie();$('f-revoir').textContent=revoir().length;
+ $('f-exam').textContent=x?ecart(x[1]):Math.round(chaps().reduce((a,c)=>a+sait(c),0)/chaps().length*100)+' %';$('f-examt').textContent=x?'jours avant le '+x[0]:'du programme de départ maîtrisé'};
+// quiz
+let Q=null;const mele=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const lance=(c,mix)=>{const l=mix?revoir().filter(x=>x.c.id!==c.id).slice(0,6):[];const own=mele(qs(c).map((_,i)=>({c,i})));
+ Q={lire:mix?c.id:0,it:own.slice(0,10-l.length).concat(l,mix?mele(prio().filter(x=>x.id!==c.id).slice(0,2).flatMap(x=>qs(x).map((_,i)=>({c:x,i})))).filter(y=>!l.some(z=>z.c.id===y.c.id&&z.i===y.i)):[]).slice(0,10).map(({c,i})=>({id:c.id,i,o:mele([1,2,3])})),n:0,ok:0,a:0};location.hash==='#quiz'?vue():location.hash='quiz'};
+const trouve=id=>chaps().find(c=>c.id===id);
+const quiz=()=>{const z=$('quiz');if(!Q||Q.it.some(x=>!trouve(x.id))){Q=null;z.innerHTML='<h2>Pas de quiz en cours</h2><p>Choisis un chapitre dans tes fiches.</p><div><a class="btn" href="#fiches">Voir mes fiches</a></div>';return}
+ if(Q.lire){const c=trouve(Q.lire);z.innerHTML=`<p class="mut">${E(c.m)}, d'abord la fiche</p><h2>${E(c.t)}</h2><ul class="pts">${c.p.map(p=>`<li>${E(p)}</li>`).join('')}</ul><div><button data-a="lu">J'ai lu, interroge-moi</button></div>`;return}
+ if(Q.n>=Q.it.length){z.innerHTML=`<h2>${Q.ok} sur ${Q.it.length}</h2><p>${Q.ok===Q.it.length?'Sans faute. Kôrô te reposera ces questions plus tard, pour que ça reste.':'Les questions ratées reviennent dès demain. C’est comme ça que ça rentre.'}</p><div class="row"><button data-a="defi">Copier un défi pour un ami</button><a class="btn alt" href="#soir">Terminer</a></div><p id="defi-ok" role="status"></p>`;return}
+ const x=Q.it[Q.n],c=trouve(x.id),q=qs(c)[x.i];
+ z.innerHTML=`<div class="bar"><i style="width:${Q.n/Q.it.length*100}%"></i></div><p class="mut">${E(c.m)}, ${E(c.t)}. Question ${Q.n+1} sur ${Q.it.length}</p><h2>${E(q[0])}</h2><div class="opts">${x.o.map(o=>`<button data-o="${o}" ${Q.a?'disabled style="opacity:1;cursor:default"':''} class="${Q.a?(o===1?'ok':o===Q.a?'ko':''):''}">${E(q[o])}</button>`).join('')}</div>${Q.a?`<div><h3>${Q.a===1?'C’est ça.':'Pas encore. Bonne réponse : '+E(q[1])}</h3><p>${E(q[4])}</p></div><div><button data-a="suite">Continuer</button></div>`:''}`};
+$('quiz').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(b.dataset.o&&!Q.a){const x=Q.it[Q.n],k=x.id+':'+x.i,o=S.box[k]?.b||0;Q.a=+b.dataset.o;const n=Q.a===1?Math.min(o+1,5):0;if(Q.a===1)Q.ok++;S.box[k]={b:n,d:iso(plus([1,1,3,7,16,35][n]))};garde();quiz();$('quiz').querySelector('[data-a]').focus()}
+ if(a==='lu'){Q.lire=0;quiz()}
+ if(a==='suite'){Q.a=0;Q.n++;if(Q.n>=Q.it.length&&!S.jours.includes(jour())){S.jours=S.jours.concat(jour()).slice(-400);garde()}quiz()}
+ if(a==='defi'){const x=Q.it[0],q=qs(trouve(x.id))[x.i];copie(`Défi Kôrô : j'ai fait ${Q.ok} sur ${Q.it.length}. Et toi, tu sais répondre à ça ?\n${q[0]}\n${x.o.map((o,i)=>'ABC'[i]+') '+q[o]).join('\n')}`,$('defi-ok'))}};
+const copie=(t,el)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw 0}).then(()=>el.textContent='Copié. Colle-le dans WhatsApp.',()=>el.textContent='Impossible de copier ici.');
+$('go').onclick=()=>lance(prog()[0].l.find(x=>x.c)?.c||prio()[0],1);
+// IA
+let IA=null;const claudeUse=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
+const petite=async f=>{const b=await createImageBitmap(f),r=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))};
+const photo={};for(const p of['ex','fi','ed'])$(p+'-photo').onchange=async e=>{const f=e.target.files[0],a=$(p+'-apercu');if(!f)return;try{photo[p]=await petite(f);const i=new Image();i.src=URL.createObjectURL(photo[p]);i.alt='Ta photo';a.replaceChildren(i,'Changer la photo');$(p+'-msg').textContent=''}catch{photo[p]=null;$(p+'-msg').textContent='Je n’arrive pas à ouvrir cette photo. Essaie en JPG ou PNG.'}};
+const erreur=e=>e?.code==='not_granted'?'Il faut autoriser la page à demander à Claude pour avoir une réponse.':e?.code==='rate_limited'?'Trop de demandes d’un coup. Attends un peu et réessaie.':e?.message==='hors'?'Cette fonction n’est pas encore branchée dans l’appli Android. Le reste marche, même sans internet.':'La réponse n’est pas arrivée. Réessaie.';
+const demande=async(t,p,json)=>{IA=IA||await Promise.race([claudeUse('sample'),new Promise(r=>setTimeout(r,15000,null))]);if(!IA)throw Error('hors');const o={modelTier:'default'};if(p){if(!(await IA.limits()).images)throw Error('hors');o.images=[p]}return json?IA.json(t,o):(await IA(t,o)).text};
+const TON=()=>`Tu es Kôrô, un grand frère patient qui aide un élève ivoirien de ${S.classe}. Tutoie-le, phrases courtes, français simple, niveau de sa classe. Vérifie tes calculs. Écris les maths en texte simple (x², √, ÷), sans LaTeX ni Markdown. `;
+let X=DEMO,vu=1;
+const expl=()=>{const o=$('ex-out');o.innerHTML=`<div>${X.demo?'<p class="mut">Exemple, pour voir comment ça marche</p>':''}<h2>${E(X.titre)}</h2><p>${E(X.enonce)}</p></div>${X.etapes.slice(0,vu).map((s,i)=>`<div class="step"><h3>${i+1}. ${E(s.titre)}</h3><p>${E(s.texte)}</p><p class="why">Pourquoi ? ${E(s.pourquoi)}</p>${s.aide?`<p><b>Autrement dit :</b> ${E(s.aide)}</p>`:`<button class="alt" data-h="${i}">J'ai pas compris cette étape</button>`}</div>`).join('')}${vu<X.etapes.length?'<div><button data-s>Étape suivante</button></div>':`<div class="stackv"><p class="ans">${E(X.reponse)}</p>${X.piege?`<p><b>Le piège :</b> ${E(X.piege)}</p>`:''}${X.exercice?`<p><b>À toi :</b> ${E(X.exercice)}</p>`:''}<div class="row">${X.exercice?'<button data-t>Corrige celui-là avec moi</button>':''}<button class="alt" data-c>Copier pour un ami</button></div><small class="mut">Kôrô peut se tromper. En cas de doute, demande à ton professeur.</small></div>`}<p id="ex-etat" role="status"></p>`};
+const explique=async(t,p)=>{const b=$('ex-go');b.disabled=true;b.textContent='Je regarde…';$('ex-msg').textContent='';
+ try{const r=await demande(TON()+'Explique cet exercice sans sauter d’étape'+(p?' (énoncé sur la photo)':'')+'. Si l’énoncé est illisible ou incomplet, dis-le dans "erreur". Message de l’élève : """'+t+'"""\nRéponds en JSON : {"erreur":"" ,"titre":"court","matiere":"","enonce":"résumé de l’énoncé","etapes":[{"titre":"","texte":"ce qu’on fait","pourquoi":"la raison"}],"reponse":"","piege":"erreur fréquente","exercice":"un exercice semblable à faire seul"}. Entre 2 et 6 étapes.',p,1);
+  if(r.erreur||!Array.isArray(r.etapes)||!r.etapes.length){$('ex-msg').textContent=r.erreur||'Je n’ai pas bien lu. Reprends la photo de plus près.';return}
+  X=r;vu=1;expl();$('ex-out').scrollIntoView({block:'start'})}catch(e){$('ex-msg').textContent=erreur(e)}finally{b.disabled=false;b.textContent='Explique-moi'}};
+$('ex-go').onclick=()=>{const t=$('ex-txt').value.trim();if(!t&&!photo.ex){$('ex-msg').textContent='Ajoute une photo ou écris l’énoncé.';return}explique(t,photo.ex)};
+$('ex-vide').onclick=()=>{$('ex-txt').value='';photo.ex=null;$('ex-photo').value='';$('ex-apercu').textContent='Prendre ou choisir une photo';$('ex-msg').textContent=''};
+$('ex-out').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('s'in d){vu++;expl()}
+ if('c'in d)copie(`${X.enonce}\n\n${X.etapes.map((s,i)=>i+1+'. '+s.titre+'\n'+s.texte).join('\n\n')}\n\nRéponse : ${X.reponse}\n\nExpliqué par Kôrô`,$('ex-etat'));
+ if('t'in d){$('ex-txt').value=X.exercice;explique(X.exercice)}
+ if('h'in d){const x=X,s=x.etapes[d.h];b.disabled=true;b.textContent='Je reformule…';try{s.aide=await demande(TON()+`Exercice : ${x.enonce}\nÉtape non comprise : ${s.titre}. ${s.texte} (${s.pourquoi})\nRéexplique seulement cette étape autrement, avec un exemple de la vie de tous les jours, en 5 phrases maximum.`);if(x===X)expl()}catch(err){if(x===X){expl();$('ex-etat').textContent=erreur(err)}}}};
+// fiches
+const liste=()=>{const o=[...$('liste').querySelectorAll('details[open]')].map(d=>d.dataset.i);$('fi-titre').textContent='Mes fiches de '+S.classe;
+ $('liste').innerHTML=chaps().map(c=>{const n=Math.round(sait(c)*100);return`<details class="ch" data-i="${E(c.id)}" ${o.includes(c.id)?'open':''}><summary><div><h3>${E(c.t)}</h3><small>${E(c.m)}${c.moi?', depuis mon cahier':''}. ${qs(c).length} questions</small></div><div><small>${n} % su</small><div class="bar"><i style="width:${n}%"></i></div></div></summary><div class="in"><ul class="pts">${c.p.map(p=>`<li>${E(p)}</li>`).join('')}</ul><div class="row"><button data-q="${E(c.id)}">M'interroger</button><button class="alt" data-p="${E(c.id)}">Plus de questions</button>${c.moi?`<button class="alt" data-x="${E(c.id)}">Supprimer</button>`:''}</div><p class="msg" role="status"></p></div></details>`}).join('')};
+const propre=l=>(Array.isArray(l)?l:[]).filter(q=>q&&q.question&&q.bonne&&q.fausses?.length>=2).map(q=>[q.question,q.bonne,q.fausses[0],q.fausses[1],q.explication||''].map(String));
+const FQ='{"question":"","bonne":"","fausses":["",""],"explication":"courte"}';
+$('liste').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.q)lance(trouve(d.q));
+ if(d.x){if(b.textContent==='Supprimer'){b.textContent='Confirmer la suppression';return}S.mes=S.mes.filter(c=>c.id!==d.x);for(const k in S.box)if(k.startsWith(d.x+':'))delete S.box[k];garde();liste()}
+ if(d.p){const c=trouve(d.p),m=b.closest('.in').querySelector('.msg');b.disabled=true;b.textContent='Je prépare…';try{const r=await demande(TON()+`Écris 5 nouvelles questions à choix sur « ${c.t} » (${c.m}). Points du cours : ${c.p.join(' ')}\nÉvite ces questions déjà posées : ${qs(c).map(q=>q[0]).join(' | ')}\nUne seule réponse juste par question. Réponds en JSON : [${FQ}]`,null,1),n=propre(r);if(!n.length)throw 0;S.plus[c.id]=(S.plus[c.id]||[]).concat(n).slice(0,30);garde();liste()}catch(err){m.textContent=erreur(err);b.disabled=false;b.textContent='Plus de questions'}}};
+$('fi-go').onclick=async()=>{const t=$('fi-txt').value.trim(),b=$('fi-go'),m=$('fi-msg');if(!t&&!photo.fi){m.textContent='Ajoute une photo ou colle le texte du cours.';return}b.disabled=true;b.textContent='Je lis ton cours…';m.textContent='';
+ try{const r=await demande(TON()+`Fais une fiche de révision à partir de ce cours${photo.fi?' (photo jointe)':''}. N’ajoute rien qui n’est pas dans le cours. Si c’est illisible, dis-le dans "erreur". Texte : """${t}"""\nRéponds en JSON : {"erreur":"","titre":"","matiere":"une parmi ${MAT.join(', ')}","points":["3 à 7 points clés"],"questions":[5 fois ${FQ}]}`,photo.fi,1),q=propre(r.questions);
+  if(r.erreur||!q.length||!Array.isArray(r.points)){m.textContent=r.erreur||'Je n’ai pas bien lu. Reprends la photo de plus près.';return}
+  S.mes=[{id:'m'+Date.now(),moi:1,m:MAT.includes(r.matiere)?r.matiere:'Autre',t:String(r.titre||'Mon cours'),p:r.points.map(String),q},...S.mes].slice(0,80);garde();$('fi-txt').value='';photo.fi=null;$('fi-photo').value='';$('fi-apercu').textContent='Prendre ou choisir une photo';liste();$('liste').querySelector('details').open=true;$('fi-titre').scrollIntoView()}catch(e){m.textContent=erreur(e)}finally{b.disabled=false;b.textContent='Faire ma fiche'}};
+// plan
+$('c-mat').innerHTML=MAT.map(m=>`<option>${m}</option>`).join('');
+const plan=()=>{const x=exam(),f=futurs(),p=prio();$('c-date').min=jour();$('p-exam').textContent=x?`Écrits du ${x[0]} ${x[2]}, selon le calendrier de la DECO. Il reste ${ecart(x[1])} jours.`:'Le plan suit ton emploi du temps et tes contrôles. Une matière les jours chargés, deux les jours plus légers.';
+ $('ctrls').innerHTML=f.map(c=>`<div class="ctrl"><div><b>${E(c.m)}</b>${c.s?', '+E(c.s):''}<br><small class="mut">${jolie(c.d)}</small></div><button class="alt" data-x="${E(c.id)}">Retirer</button></div>`).join('')||'<p class="mut">Aucun contrôle noté.</p>';
+ $('jours').innerHTML=prog().map(({d,h,l},i)=>{const t=f.filter(c=>c.d===d),nom=i?plus(i).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}):'Ce soir';
+  return(t.length?`<div class="day ctl"><b>${nom}</b><div><b>Contrôle de ${t.map(x=>E(x.m)).join(' et ')}</b></div></div>`:'')+`<div class="day"><div><b>${t.length?'':nom}</b>${S.edt.length?`<br><small class="mut">${h?Math.round(h*10)/10+' h de cours':'libre'}</small>`:''}</div><div class="stackv" style="gap:8px">${l.map(x=>`<div><b>${E(x.m)}</b>, 15 min${x.q?` <small class="mut">(${E(x.q)})</small>`:''}<br>${E(x.t)}</div>`).join('')}</div></div>`}).join('')};
+$('c-form').onsubmit=e=>{e.preventDefault();S.ctrl=S.ctrl.concat({id:'c'+Date.now(),m:$('c-mat').value,d:$('c-date').value,s:$('c-sujet').value.trim()});garde();e.target.reset();plan()};
+$('ctrls').onclick=e=>{const b=e.target.closest('button');if(b){S.ctrl=S.ctrl.filter(c=>c.id!==b.dataset.x);garde();plan()}};
+// nouveautés : à chaque mise à jour, augmenter v et dire ce qui change
+const NOUV={v:2,l:['Kôrô se met à jour tout seul : les nouveaux chapitres arrivent dès que tu as internet.','Tu gardes tout ce que tu as noté.']};
+let MA='';
+const annonce=()=>{const n=$('nv');if(!S.maj)S.nv=NOUV.v;const neuf=(S.nv||0)<NOUV.v;n.hidden=!MA&&!neuf;
+ n.innerHTML=n.hidden?'':'<div class="wrap">'+(MA==='page'?'<h3>Une nouveauté est arrivée dans Kôrô</h3><div><button data-n="maj">Mettre à jour maintenant</button></div>':MA==='apk'?'<h3>Une nouvelle version de l’appli est prête</h3><p>Installe-la par-dessus celle-ci : tu gardes tout.</p><div><a class="btn" href="https://github.com/tiliasse15-a11y/Koro/releases/latest/download/Koro.apk">Télécharger</a></div>':`<h3>Nouveau dans Kôrô</h3><ul>${NOUV.l.map(x=>`<li>${E(x)}</li>`).join('')}</ul><div><button data-n="vu">J'ai vu</button></div>`)+'</div>'};
+$('nv').onclick=e=>{const a=e.target.dataset.n;if(a==='maj')location.reload();if(a==='vu'){S.nv=NOUV.v;garde();annonce()}};
+window.koroMaj=t=>{MA=t;annonce()};
+// navigation
+const V={soir,emploi,quiz,explique:expl,fiches:liste,plan};
+const vue=()=>{const h=V[location.hash.slice(1)]?location.hash.slice(1):'soir';for(const k in V)$('v-'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]();annonce()};
+addEventListener('hashchange',()=>{vue();scrollTo(0,0)});
+$('classe').innerHTML=CL.map(c=>`<option>${c}</option>`).join('');$('classe').onchange=e=>{S.classe=e.target.value;Q=null;garde();vue()};
+const start=d=>{teinte();if(d?.EJ){EJ=d.EJ;EM=d.EM}if(d?.X){X=d.X;vu=d.vu;Q=d.Q}for(const i in d?.t||{})if($(i))$(i).value=d.t[i];$('classe').value=S.classe;vue()};
+const CH=['ex-txt','fi-txt','c-mat','c-date','c-sujet','e-mat','e-a','e-b'],hot=window.claude?.hot;
+hot?.snapshot?.(()=>({X,vu,Q,EJ,EM,t:Object.fromEntries(CH.map(i=>[i,$(i).value]))}));
+start({});if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+(async()=>{try{const[db,u]=await Promise.all([claudeUse('db'),claudeUse('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;doc=db.doc('data/users/'+id+'/etat');const s=await doc.get();if(s.metadata?.fromCache)return;pret=true;const r=s.exists?s.data():null;
+ if(r&&r.maj>S.maj){S={...vide,...JSON.parse(r.json)};try{localStorage.setItem('koro',JSON.stringify(S))}catch{}$('classe').value=S.classe;teinte();if(!Q)vue()}else if(S.maj)envoie()}catch{}})();
+window.KORO_OK=1;
+}</script>
+</body></html>

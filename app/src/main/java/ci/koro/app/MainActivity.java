@@ -18,10 +18,14 @@ public class MainActivity extends Activity {
     private static final String HOTE = "koro.invalid";
     private WebView web;
     private ValueCallback<Uri[]> attente;
+    private MiseAJour maj;
+    private volatile String neuf = "";
+    private boolean prete;
 
     @Override
     protected void onCreate(Bundle etat) {
         super.onCreate(etat);
+        maj = new MiseAJour(this);
         web = new WebView(this);
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
@@ -31,7 +35,7 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 if (HOTE.equals(r.getUrl().getHost()) && "/index.html".equals(r.getUrl().getPath())) {
                     try {
-                        return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+                        return new WebResourceResponse("text/html", "utf-8", maj.page());
                     } catch (IOException e) {
                         return null;
                     }
@@ -41,7 +45,33 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return !HOTE.equals(r.getUrl().getHost());
+                Uri u = r.getUrl();
+                if (HOTE.equals(u.getHost())) return false;
+                if ("https".equals(u.getScheme())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                    } catch (ActivityNotFoundException e) {
+                        // Pas de navigateur : on reste dans l'appli.
+                    }
+                }
+                return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView v, String url, android.graphics.Bitmap i) {
+                prete = false;
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                v.evaluateJavascript("window.KORO_OK===1", ok -> {
+                    if ("true".equals(ok)) {
+                        prete = true;
+                        prevenir();
+                    } else if (maj.rejeter()) {
+                        v.reload();
+                    }
+                });
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -59,6 +89,20 @@ public class MainActivity extends Activity {
             }
         });
         if (etat == null || web.restoreState(etat) == null) web.loadUrl("https://" + HOTE + "/index.html");
+        new Thread(() -> {
+            String r = maj.chercher();
+            runOnUiThread(() -> {
+                neuf = r;
+                prevenir();
+            });
+        }).start();
+    }
+
+    /** Affiche le bandeau de nouveauté, une seule fois, quand la page est prête. */
+    private void prevenir() {
+        if (!prete || neuf.isEmpty() || isDestroyed()) return;
+        web.evaluateJavascript("window.koroMaj&&koroMaj('" + neuf + "')", null);
+        neuf = "";
     }
 
     @Override
