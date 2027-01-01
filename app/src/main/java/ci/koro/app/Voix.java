@@ -8,6 +8,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ final class Voix implements RecognitionListener {
     private String attente;
     private String langueAttente;
     private SpeechRecognizer micro;
+    private int numero;
 
     Voix(MainActivity a, WebView web) {
         this.a = a;
@@ -51,6 +53,11 @@ final class Voix implements RecognitionListener {
                         return;
                     }
                     prete = true;
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override public void onStart(String id) { }
+                        @Override public void onDone(String id) { finie(id); }
+                        @Override public void onError(String id) { finie(id); }
+                    });
                     if (attente != null) lire(attente, langueAttente);
                     attente = null;
                 }));
@@ -63,6 +70,25 @@ final class Voix implements RecognitionListener {
         });
     }
 
+    /** Prévient la page que Kôrô a fini de parler, pour que l'élève puisse répondre aussitôt. */
+    private void finie(String id) {
+        a.runOnUiThread(() -> {
+            if (("koro" + numero).equals(id)) page("koroFini", "");
+        });
+    }
+
+    /** Dit à la page que cette version sait tenir une conversation. */
+    @JavascriptInterface
+    public boolean continu() {
+        return true;
+    }
+
+    /** Garde l'écran allumé pendant un appel. */
+    @JavascriptInterface
+    public void veille(boolean oui) {
+        a.runOnUiThread(() -> web.setKeepScreenOn(oui));
+    }
+
     private void lire(String texte, String langue) {
         int r = tts.setLanguage("en".equals(langue) ? Locale.UK : Locale.FRANCE);
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
@@ -70,7 +96,7 @@ final class Voix implements RecognitionListener {
             return;
         }
         tts.setSpeechRate(0.95f);
-        tts.speak(texte.substring(0, Math.min(texte.length(), 3900)), TextToSpeech.QUEUE_FLUSH, null, "koro");
+        tts.speak(texte.substring(0, Math.min(texte.length(), 3900)), TextToSpeech.QUEUE_FLUSH, null, "koro" + (++numero));
     }
 
     @JavascriptInterface
@@ -80,6 +106,7 @@ final class Voix implements RecognitionListener {
 
     void silence() {
         attente = null;
+        numero++;
         if (prete) tts.stop();
         if (micro != null) micro.cancel();
     }
@@ -113,6 +140,9 @@ final class Voix implements RecognitionListener {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR");
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1800L);
         micro.startListening(i);
     }
 
@@ -127,7 +157,11 @@ final class Voix implements RecognitionListener {
         if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) page("koroEntendu", "");
         else if (e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER)
             page("koroVoixErreur", "Répondre à la voix demande internet sur ce téléphone. Touche ta réponse.");
-        else page("koroVoixErreur", "Le micro n’a pas marché. Réessaie ou touche ta réponse.");
+        else {
+            if (micro != null) micro.destroy();
+            micro = null;
+            page("koroVoixErreur", "Le micro n’a pas marché. Réessaie ou touche ta réponse.");
+        }
     }
 
     void fermer() {
@@ -141,6 +175,11 @@ final class Voix implements RecognitionListener {
     @Override public void onRmsChanged(float v) { }
     @Override public void onBufferReceived(byte[] b) { }
     @Override public void onEndOfSpeech() { }
-    @Override public void onPartialResults(Bundle b) { }
+    @Override
+    public void onPartialResults(Bundle b) {
+        ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        if (l != null && !l.isEmpty() && !l.get(0).isEmpty()) page("koroPartiel", l.get(0));
+    }
+
     @Override public void onEvent(int t, Bundle b) { }
 }
