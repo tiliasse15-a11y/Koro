@@ -19,6 +19,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> attente;
     private MiseAJour maj;
+    private Voix voix;
     private volatile String neuf = "";
     private boolean prete;
 
@@ -30,6 +31,8 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        voix = new Voix(this, web);
+        web.addJavascriptInterface(voix, "KoroVoix");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -112,6 +115,24 @@ public class MainActivity extends Activity {
             attente.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultat, donnees));
             attente = null;
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] noms, int[] reponses) {
+        super.onRequestPermissionsResult(code, noms, reponses);
+        if (code == Voix.DEMANDE_MICRO) voix.reponseMicro(reponses.length > 0 && reponses[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        voix.silence();
+    }
+
+    @Override
+    protected void onDestroy() {
+        voix.fermer();
+        super.onDestroy();
     }
 
     @Override

@@ -61,7 +61,7 @@ nav{background:var(--band)}nav .wrap{display:flex;gap:4px}nav a{color:var(--on);
 <g transform="rotate(24 290 290)"><rect x="282" y="206" width="18" height="110" fill="#ff6b5e"/><rect x="294" y="206" width="6" height="110" fill="#d94b40"/><path d="M282 206l9-26 9 26z" fill="#f3d9b0"/><path d="M288 189l3-9 3 9z" fill="#14163a"/></g>
 <ellipse cx="282" cy="318" rx="32" ry="25" fill="#8a5235"/><path d="M258 308q24-12 46 2M258 322q24-10 48 2" stroke="#6b3d26" stroke-width="4" fill="none" stroke-linecap="round"/>
 </svg></div></div>
-<div class="wrap page stackv" style="gap:36px"><div id="demain"></div><div class="facts"><div><div class="big" id="f-serie">0</div>jours d'affilée</div><div><div class="big" id="f-revoir">0</div>questions à revoir</div><div><div class="big" id="f-exam">–</div><span id="f-examt"></span></div></div><fieldset class="coul"><legend>La couleur de mon appli</legend><div class="row" id="coul"></div></fieldset></div>
+<div class="wrap page stackv" style="gap:36px"><div id="demain"></div><div class="facts"><div><div class="big" id="f-serie">0</div>jours d'affilée</div><div><div class="big" id="f-revoir">0</div>questions à revoir</div><div><div class="big" id="f-exam">–</div><span id="f-examt"></span></div></div><div><a class="btn alt" href="#progres">Voir mon évolution</a></div><fieldset class="coul"><legend>La couleur de mon appli</legend><div class="row" id="coul"></div></fieldset></div>
 </section>
 <style>
 .coul{border:0;padding:0;margin:0}.coul legend{font-weight:700;margin-bottom:8px;padding:0}.coul button{width:48px;height:48px;padding:0;border-radius:50%}.coul [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
@@ -77,9 +77,15 @@ nav{background:var(--band)}nav .wrap{display:flex;gap:4px}nav a{color:var(--on);
 </div></section>
 
 <style>
-.quiz{max-width:720px}.opts{display:grid;gap:10px}.opts button{justify-content:flex-start;text-align:left;background:var(--soft);color:var(--ink);font-weight:400;padding:14px 16px}.opts .ok{outline:3px solid var(--ok)}.opts .ko{outline:3px solid var(--ko)}
+.quiz{max-width:720px;margin-inline:auto}.qt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.dots{display:flex;gap:5px;flex:1 1 100%}.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}.dots .j{background:var(--ok)}.dots .f{background:var(--ko)}.dots .n{background:var(--link)}
+.qc{background:var(--act);color:#fff;border-radius:20px;padding:clamp(22px,5vw,36px);display:grid;gap:14px}.qc h2{font-size:clamp(24px,5vw,32px)}.qc span{opacity:.85}
+.opts{display:grid;gap:12px}.opts button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;text-align:left;justify-items:start;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-size:17px;font-weight:400;padding:12px 14px;border-radius:14px;min-height:64px}.opts button:disabled{cursor:default;opacity:1}.opts b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font:800 18px Gabarito,sans-serif}.opts .ok{border-color:var(--ok);background:#dff6e6;color:#12351f}.opts .ok b{background:#0b7a4b;color:#fff}.opts .ko{border-color:var(--ko);background:#ffe4e0;color:#4a120d}.opts .ko b{background:#b3261e;color:#fff}
+.fb{border-radius:16px;padding:20px;display:grid;gap:10px;background:#dff6e6;color:#12351f}.fb.r{background:#ffe9c7;color:#40270a}.fb h3{font-size:24px;font-weight:800}
+.score{font:800 clamp(64px,18vw,110px)/1 Gabarito,sans-serif;color:var(--link)}.rep{border-bottom:1px solid var(--line);padding:12px 0}.rep small{color:var(--mut)}
 .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--link)}ul.pts{margin:0;padding-left:20px;display:grid;gap:8px;max-width:68ch}
+.g{position:relative}.g svg{width:100%;height:220px;display:block}.tip{position:absolute;top:0;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:14px;pointer-events:none;white-space:nowrap}.mt{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 50px;gap:12px;align-items:center;padding:8px 0}.mt .bar{height:14px;border-radius:0 4px 4px 0}.mt .bar i{border-radius:0 4px 4px 0}
 </style>
+<section id="v-progres" hidden><div class="wrap page stackv" style="gap:36px"><div><h2>Mon évolution</h2><p class="mut" id="g-txt"></p></div><div class="facts" id="g-f"></div><div><h3>Bonnes réponses par jour, sur 14 jours</h3><div class="g" id="g"><svg id="g-s" role="img" aria-label="Bonnes réponses par jour"></svg><div class="tip" id="g-t" hidden></div></div></div><div><h3>Réussite par matière</h3><div id="g-m"></div></div><div><h3>Mes réponses</h3><div class="row" id="g-v" style="margin:12px 0"></div><div id="g-r"></div></div></div></section>
 <section id="v-quiz" hidden><div class="wrap page"><div class="quiz stackv" id="quiz" aria-live="polite"></div></div></section>
 
 <style>
@@ -215,11 +221,11 @@ const EXO=[
 const CL=['6e','5e','4e','3e','2nde','1re A','1re C','1re D','Tle A','Tle C','Tle D'];
 const MAT=['Maths','Français','Anglais','Physique-Chimie','SVT','Histoire-Géo','Philosophie','Espagnol','Allemand','EDHC','Autre'];
 const DEMO={demo:1,titre:'L’échelle contre le mur',matiere:'Maths',enonce:'Une échelle de 5 m est posée contre un mur. Son pied est à 3 m du mur. À quelle hauteur touche-t-elle le mur ?',etapes:[{titre:'Je fais le dessin',texte:'Le mur, le sol et l’échelle forment un triangle. L’échelle est le grand côté.',pourquoi:'Le mur est vertical et le sol horizontal : il y a un angle droit. Donc on peut utiliser Pythagore.'},{titre:'J’écris l’égalité',texte:'5² = 3² + h²',pourquoi:'L’échelle est en face de l’angle droit, c’est l’hypoténuse. Elle est seule de son côté.'},{titre:'Je calcule h',texte:'h² = 25 − 9 = 16\nh = √16 = 4',pourquoi:'On cherche un petit côté, alors on soustrait.'}],reponse:'L’échelle touche le mur à 4 m de hauteur.',piege:'Additionner 25 et 9. On additionne seulement quand on cherche l’hypoténuse.',exercice:'Une échelle de 10 m a son pied à 6 m du mur. Quelle hauteur atteint-elle ?'};
-const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/ ([:?!;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plus=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d},jour=()=>iso(new Date()),ecart=s=>Math.round((new Date(s+'T12:00')-plus(0))/864e5);
 const jolie=s=>new Date(s+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-const vide={maj:0,classe:'3e',box:{},jours:[],ctrl:[],mes:[],plus:{},exo:null,res:{},edt:[],coul:'orange'};
+const vide={maj:0,classe:'3e',box:{},jours:[],ctrl:[],mes:[],plus:{},exo:null,res:{},edt:[],hist:[],sc:{},voix:false,coul:'orange'};
 let S={...vide};try{S={...vide,...JSON.parse(localStorage.getItem('koro')||'{}')}}catch{}
 let doc=null,pret=false,tm,ecrit=Promise.resolve();
 const envoie=()=>{if(pret)ecrit=ecrit.then(()=>doc.set({json:JSON.stringify(S),maj:S.maj})).catch(()=>{})};
@@ -269,21 +275,64 @@ const soir=()=>{teinte();const f=S.jours.includes(jour()),g=prog()[0],u=g.l.find
  $('ce-txt').textContent=f?'Tu peux t’arrêter là, ou refaire un tour. Prochain chapitre : '+c.t+'.':(t?'Contrôle de '+t.m+(ecart(t.d)?' dans '+ecart(t.d)+' jour'+(ecart(t.d)>1?'s':''):' aujourd’hui')+'. ':'')+(u?.q.startsWith('cours')?'Tu as '+c.m+' '+u.q.slice(6)+'. ':'')+'Une fiche à lire, puis des questions. Quinze minutes et tu es tranquille.';
  $('demain').innerHTML=n?`<h2>${n.k===1?'Demain':'Prochains cours'}, ${JR[n.j]}</h2><div class="cours">${n.l.map(c=>`<div class="c" style="--k:${kl(c.m)}">${E(c.m)}<small>${c.a} à ${c.b}</small></div>`).join('')}</div>`:'<div class="stackv"><h2>Mets ton emploi du temps</h2><p>Kôrô regarde tes cours du lendemain et te dit quoi préparer chaque soir.</p><div><a class="btn" href="#emploi">Remplir mon emploi du temps</a></div></div>';$('go').textContent=f?'Faire un tour de plus':'Commencer mes 15 minutes';$('f-serie').textContent=serie();$('f-revoir').textContent=revoir().length;
  $('f-exam').textContent=x?ecart(x[1]):Math.round(chaps().reduce((a,c)=>a+sait(c),0)/chaps().length*100)+' %';$('f-examt').textContent=x?'jours avant le '+x[0]:'du programme de départ maîtrisé'};
+// voix
+const VX=window.KoroVoix,parleur=!!(VX||window.speechSynthesis);
+const oral=t=>String(t).replace(/_{2,}/g,' blanc ').replace(/(\d)[\s\u202f](?=\d{3})/g,'$1').replace(/′/g,' prime').replace(/²/g,' au carré').replace(/³/g,' au cube').replace(/ⁿ/g,' puissance n').replace(/⁻ˣ/g,' puissance moins x').replace(/√/g,' racine de ').replace(/×/g,' fois ').replace(/÷/g,' divisé par ').replace(/≈/g,' environ ').replace(/≥/g,' supérieur ou égal à ').replace(/</g,' inférieur à ').replace(/>/g,' supérieur à ').replace(/=/g,' égale ').replace(/\+/g,' plus ').replace(/−/g,' moins ').replace(/(\d)\/(\d)/g,'$1 sur $2').replace(/Δ/g,'delta').replace(/Σ/g,'somme ').replace(/ρ/g,'rho').replace(/…/g,'.').replace(/\s+/g,' ');
+const taire=()=>{try{VX?VX.taire():speechSynthesis.cancel()}catch{}},dire=(t,l='fr')=>{if(!parleur)return;taire();const x=oral(t).slice(0,3500);if(VX)VX.parler(x,l);else{const u=new SpeechSynthesisUtterance(x);u.lang=l==='en'?'en-GB':'fr-FR';u.rate=.95;speechSynthesis.speak(u)}};
+const plat=t=>oral(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(le|la|les|l|un|une|des|du|de|d|c|est|ce|sont)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+const MOT={zero:0,un:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12};
+const choisir=(dit_,op)=>{const brut=dit_.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(),l=brut.match(/^(?:la |c'est |je dis )*(?:reponse |lettre )?(a|b|c|be|ce|ah|premiere|deuxieme|troisieme)(?: reponse)?$/);if(l)return{a:0,ah:0,premiere:0,b:1,be:1,deuxieme:1,c:2,ce:2,troisieme:2}[l[1]];
+ const ch=t=>plat(t).split(' ').map(w=>MOT[w]??w).filter(w=>w!=='').map(String),d=ch(dit_);if(!d.length)return-1;
+ const n=op.map(o=>{const w=ch(o);if(!w.length)return 0;const c=w.filter(x=>d.includes(x)).length;return c/Math.max(w.length,d.length)}),m=Math.max(...n);return m>=.5&&n.filter(x=>x===m).length===1?n.indexOf(m):-1};
 // quiz
-let Q=null;const mele=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+let Q=null,EC=null;const mele=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const ouvre=()=>{location.hash==='#quiz'?vue():location.hash='quiz'};
 const lance=(c,mix)=>{const l=mix?revoir().filter(x=>x.c.id!==c.id).slice(0,6):[];const own=mele(qs(c).map((_,i)=>({c,i})));
- Q={lire:mix?c.id:0,it:own.slice(0,10-l.length).concat(l,mix?mele(prio().filter(x=>x.id!==c.id).slice(0,2).flatMap(x=>qs(x).map((_,i)=>({c:x,i})))).filter(y=>!l.some(z=>z.c.id===y.c.id&&z.i===y.i)):[]).slice(0,10).map(({c,i})=>({id:c.id,i,o:mele([1,2,3])})),n:0,ok:0,a:0};location.hash==='#quiz'?vue():location.hash='quiz'};
+ Q={lire:mix?c.id:0,it:own.slice(0,10-l.length).concat(l,mix?mele(prio().filter(x=>x.id!==c.id).slice(0,2).flatMap(x=>qs(x).map((_,i)=>({c:x,i})))).filter(y=>!l.some(z=>z.c.id===y.c.id&&z.i===y.i)):[]).slice(0,10).map(({c,i})=>({id:c.id,i,o:mele([1,2,3])})),n:0,ok:0,a:0,f:0};ouvre()};
 const trouve=id=>chaps().find(c=>c.id===id);
+const BRAVO=['Bravo, c’est juste !','Excellent !','Félicitations, bien vu !','Parfait, tu maîtrises !','Super, continue comme ça !'];
+const lireQ=()=>{const x=Q.it[Q.n],c=trouve(x.id),q=qs(c)[x.i];dire(`${q[0]} . ${x.o.map((o,i)=>'Réponse '+'ABC'[i]+' : '+q[o]).join(' . ')}`,c.m==='Anglais'&&!/[éèà]|Passif|négation/.test(q[0])?'en':'fr')};
+const lireF=()=>{const x=Q.it[Q.n],q=qs(trouve(x.id))[x.i];dire((Q.a===1?Q.msg:'Pas encore. La bonne réponse est : '+q[1]+' .')+' '+q[4])};
 const quiz=()=>{const z=$('quiz');if(!Q||Q.it.some(x=>!trouve(x.id))){Q=null;z.innerHTML='<h2>Pas de quiz en cours</h2><p>Choisis un chapitre dans tes fiches.</p><div><a class="btn" href="#fiches">Voir mes fiches</a></div>';return}
- if(Q.lire){const c=trouve(Q.lire);z.innerHTML=`<p class="mut">${E(c.m)}, d'abord la fiche</p><h2>${E(c.t)}</h2><ul class="pts">${c.p.map(p=>`<li>${E(p)}</li>`).join('')}</ul><div><button data-a="lu">J'ai lu, interroge-moi</button></div>`;return}
- if(Q.n>=Q.it.length){z.innerHTML=`<h2>${Q.ok} sur ${Q.it.length}</h2><p>${Q.ok===Q.it.length?'Sans faute. Kôrô te reposera ces questions plus tard, pour que ça reste.':'Les questions ratées reviennent dès demain. C’est comme ça que ça rentre.'}</p><div class="row"><button data-a="defi">Copier un défi pour un ami</button><a class="btn alt" href="#soir">Terminer</a></div><p id="defi-ok" role="status"></p>`;return}
+ const vx=parleur?`<button class="alt" data-a="voix" aria-pressed="${S.voix}">${S.voix?'Couper la voix':'Activer la voix'}</button>`:'';
+ if(Q.lire){const c=trouve(Q.lire);z.innerHTML=`<div class="qt"><p class="mut">${E(c.m)}</p>${vx}</div><h2>${E(c.t)}</h2><ul class="pts">${c.p.map(p=>`<li>${E(p)}</li>`).join('')}</ul><div class="row"><button data-a="lu">J'ai lu, interroge-moi</button>${parleur?'<button class="alt" data-a="fiche">Écouter la fiche</button>':''}</div>`;return}
+ if(Q.n>=Q.it.length){const t=Q.it.length,p=Q.ok/t,fa=Q.it.filter(x=>x.r&&x.r!==1);z.innerHTML=`<div><div class="score">${Q.ok}/${t}</div><h2>${p===1?'Sans faute, félicitations !':p>=.7?'Très bon travail !':p>=.4?'Tu progresses, continue.':'C’est en se trompant qu’on apprend.'}</h2></div><p>${fa.length?'Ces questions reviennent dès demain, pour que ça rentre.':'Kôrô te reposera ces questions plus tard, pour que ça reste.'}</p>${fa.map(x=>{const q=qs(trouve(x.id))[x.i];return`<div class="rep"><b>${E(q[0])}</b><br>Bonne réponse : ${E(q[1])}<br><small>${E(q[4])}</small></div>`}).join('')}<div class="row">${fa.length?'<button data-a="refaire">Refaire mes erreurs</button>':''}<a class="btn ${fa.length?'alt':''}" href="#progres">Voir mon évolution</a><button class="alt" data-a="defi">Défier un ami</button></div><p id="defi-ok" role="status"></p>`;return}
  const x=Q.it[Q.n],c=trouve(x.id),q=qs(c)[x.i];
- z.innerHTML=`<div class="bar"><i style="width:${Q.n/Q.it.length*100}%"></i></div><p class="mut">${E(c.m)}, ${E(c.t)}. Question ${Q.n+1} sur ${Q.it.length}</p><h2>${E(q[0])}</h2><div class="opts">${x.o.map(o=>`<button data-o="${o}" ${Q.a?'disabled style="opacity:1;cursor:default"':''} class="${Q.a?(o===1?'ok':o===Q.a?'ko':''):''}">${E(q[o])}</button>`).join('')}</div>${Q.a?`<div><h3>${Q.a===1?'C’est ça.':'Pas encore. Bonne réponse : '+E(q[1])}</h3><p>${E(q[4])}</p></div><div><button data-a="suite">Continuer</button></div>`:''}`};
-$('quiz').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
- if(b.dataset.o&&!Q.a){const x=Q.it[Q.n],k=x.id+':'+x.i,o=S.box[k]?.b||0;Q.a=+b.dataset.o;const n=Q.a===1?Math.min(o+1,5):0;if(Q.a===1)Q.ok++;S.box[k]={b:n,d:iso(plus([1,1,3,7,16,35][n]))};garde();quiz();$('quiz').querySelector('[data-a]').focus()}
- if(a==='lu'){Q.lire=0;quiz()}
- if(a==='suite'){Q.a=0;Q.n++;if(Q.n>=Q.it.length&&!S.jours.includes(jour())){S.jours=S.jours.concat(jour()).slice(-400);garde()}quiz()}
+ z.innerHTML=`<div class="qt"><div class="dots" role="img" aria-label="Question ${Q.n+1} sur ${Q.it.length}">${Q.it.map((y,i)=>`<i class="${y.r?(y.r===1?'j':'f'):i===Q.n?'n':''}"></i>`).join('')}</div><b>Question ${Q.n+1} sur ${Q.it.length}</b>${vx}</div>
+ <div class="qc"><span>${E(c.m)}, ${E(c.t)}</span><h2>${E(q[0])}</h2></div>
+ <div class="opts">${x.o.map((o,i)=>`<button data-o="${o}" ${Q.a?'disabled':''} class="${Q.a?(o===1?'ok':o===Q.a?'ko':''):''}"><b>${'ABC'[i]}</b>${E(q[o])}</button>`).join('')}</div>
+ ${Q.a?`<div class="fb ${Q.a===1?'':'r'}"><h3>${Q.a===1?Q.msg:'Pas encore.'}</h3>${Q.a===1?'':`<p><b>La bonne réponse : ${E(q[1])}</b></p>`}<p>${E(q[4])}</p>${Q.a===1&&Q.f>2?`<b>${Q.f} bonnes réponses d'affilée !</b>`:''}</div><div class="row"><button data-a="suite">${Q.n+1<Q.it.length?'Question suivante':'Voir mon résultat'}</button>${parleur?'<button class="alt" data-a="expl">Écouter l’explication</button>':''}</div>`:`<div class="row">${parleur?'<button class="alt" data-a="lis">Écouter la question</button>':''}${VX?`<button data-a="micro">${EC?'Je t’écoute…':'Répondre à la voix'}</button>`:''}</div><p id="q-m" role="status"></p>`}`};
+const repond=o=>{const x=Q.it[Q.n],c=trouve(x.id),q=qs(c)[x.i],k=x.id+':'+x.i,v=S.box[k]?.b||0;Q.a=o;x.r=o;EC=null;const ok=o===1,n=ok?Math.min(v+1,5):0;if(ok){Q.ok++;Q.f++;Q.msg=BRAVO[Math.floor(Math.random()*BRAVO.length)]}else Q.f=0;
+ S.box[k]={b:n,d:iso(plus([1,1,3,7,16,35][n]))};S.hist=[{t:Date.now(),m:c.m,q:q[0],r:q[o],b:q[1],ok},...S.hist].slice(0,300);
+ const j=S.sc[jour()]={...S.sc[jour()]},e=j[c.m]||[0,0];j[c.m]=[e[0]+ok,e[1]+1];const ds=Object.keys(S.sc).sort();if(ds.length>200)delete S.sc[ds[0]];garde();quiz();$('quiz').querySelector('[data-a=suite]').focus({preventScroll:true});$('quiz').querySelector('.fb').scrollIntoView({block:'nearest'});if(S.voix)lireF()};
+window.koroEntendu=t=>{if(!EC||!Q||Q.a)return;EC=null;quiz();const x=Q.it[Q.n],q=qs(trouve(x.id))[x.i],i=choisir(t,x.o.map(o=>q[o]));if(i<0)$('q-m').textContent=t?'J’ai entendu « '+t+' ». Dis A, B ou C, ou touche ta réponse.':'Je n’ai rien entendu. Réessaie plus près du téléphone.';else repond(x.o[i])};
+window.koroVoixErreur=m=>{EC=null;if(!$('v-quiz').hidden){quiz();if($('q-m'))$('q-m').textContent=m}};
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(b.dataset.o&&!Q.a){taire();repond(+b.dataset.o)}
+ if(a==='voix'){S.voix=!S.voix;garde();taire();quiz();if(S.voix){if(Q.lire)dire(trouve(Q.lire).p.join(' . '));else if(Q.n<Q.it.length)Q.a?lireF():lireQ()}}
+ if(a==='fiche')dire(trouve(Q.lire).p.join(' . '));if(a==='lis')lireQ();if(a==='expl')lireF();
+ if(a==='micro'){taire();const moi=EC={};quiz();VX.ecouter();setTimeout(()=>{if(EC===moi){VX.taire();koroVoixErreur('Je n’ai rien entendu. Réessaie ou touche ta réponse.')}},20000)}
+ if(a==='lu'){taire();Q.lire=0;quiz();scrollTo(0,0);if(S.voix)lireQ()}
+ if(a==='suite'){taire();Q.a=0;Q.n++;if(Q.n>=Q.it.length&&!S.jours.includes(jour())){S.jours=S.jours.concat(jour()).slice(-400);garde()}quiz();scrollTo(0,0);if(S.voix&&Q.n<Q.it.length)lireQ()}
+ if(a==='refaire'){Q={lire:0,it:Q.it.filter(x=>x.r!==1).map(x=>({id:x.id,i:x.i,o:mele([1,2,3])})),n:0,ok:0,a:0,f:0};quiz();scrollTo(0,0)}
  if(a==='defi'){const x=Q.it[0],q=qs(trouve(x.id))[x.i];copie(`Défi Kôrô : j'ai fait ${Q.ok} sur ${Q.it.length}. Et toi, tu sais répondre à ça ?\n${q[0]}\n${x.o.map((o,i)=>'ABC'[i]+') '+q[o]).join('\n')}`,$('defi-ok'))}};
+// évolution
+let GV='f',GJ=[];
+const som=(d,f)=>Object.entries(S.sc[d]||{}).reduce((a,[m,[o,n]])=>f&&f!==m?a:[a[0]+o,a[1]+n],[0,0]),pct=([o,n])=>n?Math.round(o/n*100):null;
+const trace=()=>{const g=$('g-s'),w=g.clientWidth,h=220;if(!w)return;const mx=Math.max(5,Math.ceil(Math.max(...GJ.map(x=>x.v[0]))/5)*5),G=30,B=188,T=14,p=(w-G)/GJ.length,lb=Math.min(28,p-6),y=v=>B-(B-T)*v/mx,ds=w<520?3:2;g.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ g.innerHTML=[0,mx/2,mx].map(v=>`<line x1="${G}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>${v%1?'':`<text x="${G-8}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="var(--mut)">${v}</text>`}`).join('')+GJ.map((x,i)=>{const X=G+p*i+(p-lb)/2,Y=y(x.v[0]),H=B-Y,q=Math.min(4,H);return(H>0?`<path d="M${X} ${B}V${Y+q}q0 ${-q} ${q} ${-q}H${X+lb-q}q${q} 0 ${q} ${q}V${B}z" fill="var(--link)"/>`:'')+((GJ.length-1-i)%ds?'':`<text x="${Math.min(w-20,X+lb/2)}" y="${B+20}" text-anchor="middle" font-size="13" fill="var(--mut)">${x.n}</text>`)+`<rect data-i="${i}" x="${G+p*i}" y="0" width="${p}" height="${h}" fill="transparent"/>`}).join('')};
+const bulle=e=>{const i=e.target.dataset?.i,t=$('g-t');if(i===undefined){t.hidden=true;return}const x=GJ[i],r=e.target.getBoundingClientRect(),g=$('g').getBoundingClientRect();t.textContent=x.l+' : '+(x.v[1]?x.v[0]+' bonnes sur '+x.v[1]:'pas de quiz');t.hidden=false;t.style.left=Math.min(Math.max(0,r.left-g.left-50),g.width-t.offsetWidth)+'px'};
+$('g-s').onpointermove=bulle;$('g-s').onclick=bulle;$('g-s').onpointerleave=e=>{if(e.pointerType==='mouse')$('g-t').hidden=true};
+new ResizeObserver(()=>{if(!$('v-progres').hidden)trace()}).observe($('g'));
+const progres=()=>{GJ=[...Array(14)].map((_,k)=>{const d=plus(k-13);return{v:som(iso(d)),n:d.getDate()+'/'+(d.getMonth()+1),l:d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}});
+ const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],tot=Object.keys(S.sc).map(d=>som(d)).reduce(add,[0,0]),s1=GJ.slice(7).map(x=>x.v).reduce(add,[0,0]),s0=GJ.slice(0,7).map(x=>x.v).reduce(add,[0,0]),a=pct(s1),b=pct(s0);
+ $('g-txt').textContent=!tot[1]?'Fais ton premier quiz : ton évolution apparaîtra ici.':a===null?'Pas de quiz ces sept derniers jours. On reprend ?':`Ces sept derniers jours : ${a} % de bonnes réponses${b===null?'.':a>b?`, contre ${b} % la semaine d’avant. Tu progresses !`:a<b?`, contre ${b} % la semaine d’avant. Revois tes erreurs plus bas.`:', comme la semaine d’avant.'}`;
+ $('g-f').innerHTML=[[tot[1],'questions faites'],[tot[1]?pct(tot)+' %':'–','de bonnes réponses'],[serie(),'jours d’affilée']].map(([v,t])=>`<div><div class="big">${v}</div>${t}</div>`).join('');trace();$('g-t').hidden=true;
+ const ms={};for(const d in S.sc)for(const m in S.sc[d])ms[m]=add(ms[m]||[0,0],S.sc[d][m]);
+ $('g-m').innerHTML=Object.entries(ms).sort((x,y)=>pct(y[1])-pct(x[1])).map(([m,v])=>`<div class="mt" title="${v[0]} bonnes sur ${v[1]}"><span>${E(m)}</span><div class="bar"><i style="width:${pct(v)}%"></i></div><b>${pct(v)} %</b></div>`).join('')||'<p class="mut">Rien pour le moment.</p>';
+ $('g-v').innerHTML=[['f','Mes erreurs'],['t','Toutes']].map(([k,t])=>`<button data-k="${k}" class="${GV===k?'':'alt'}" aria-pressed="${GV===k}">${t}</button>`).join('');
+ const l=S.hist.filter(h=>GV==='t'||!h.ok);$('g-r').innerHTML=l.slice(0,60).map(h=>`<div class="rep"><b>${E(h.q)}</b><br>${h.ok?'Juste : '+E(h.r):`Ta réponse : ${E(h.r)}<br>Bonne réponse : ${E(h.b)}`}<br><small>${E(h.m)}, ${new Date(h.t).toLocaleDateString('fr-FR')}</small></div>`).join('')||`<p class="mut">${S.hist.length?'Aucune erreur. Bravo !':'Aucune réponse enregistrée.'}</p>`};
+$('g-v').onclick=e=>{const k=e.target.dataset.k;if(k){GV=k;progres()}};
 const copie=(t,el)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw 0}).then(()=>el.textContent='Copié. Colle-le dans WhatsApp.',()=>el.textContent='Impossible de copier ici.');
 $('go').onclick=()=>lance(prog()[0].l.find(x=>x.c)?.c||prio()[0],1);
 // IA
@@ -344,9 +393,9 @@ const plan=()=>{const x=exam(),f=futurs(),p=prio();$('c-date').min=jour();$('p-e
 $('c-form').onsubmit=e=>{e.preventDefault();S.ctrl=S.ctrl.concat({id:'c'+Date.now(),m:$('c-mat').value,d:$('c-date').value,s:$('c-sujet').value.trim()});garde();e.target.reset();plan()};
 $('ctrls').onclick=e=>{const b=e.target.closest('button');if(b){S.ctrl=S.ctrl.filter(c=>c.id!==b.dataset.x);garde();plan()}};
 // nouveautés : à chaque mise à jour, augmenter v et dire ce qui change
-const NOUV={v:3,l:['Un livret Examen pour la 3e et la terminale : des exercices difficiles à faire avec un chrono, et leurs corrigés.']};
+const NOUV={v:4,l:['Des quiz tout neufs : Kôrô te lit les questions et t’explique à voix haute.','Ton évolution en graphique, et toutes tes réponses gardées.']};
 let MA='';
-const annonce=()=>{const n=$('nv');if(!S.maj)S.nv=NOUV.v;const neuf=(S.nv||0)<NOUV.v;n.hidden=!MA&&!neuf;
+const annonce=()=>{const n=$('nv');if(location.hash==='#quiz'||(location.hash==='#examen'&&S.exo)){n.hidden=true;return}if(!S.maj)S.nv=NOUV.v;const neuf=(S.nv||0)<NOUV.v;n.hidden=!MA&&!neuf;
  n.innerHTML=n.hidden?'':'<div class="wrap">'+(MA==='page'?'<h3>Une nouveauté est arrivée dans Kôrô</h3><div><button data-n="maj">Mettre à jour maintenant</button></div>':MA==='apk'?'<h3>Une nouvelle version de l’appli est prête</h3><p>Installe-la par-dessus celle-ci : tu gardes tout.</p><div><a class="btn" href="https://github.com/tiliasse15-a11y/Koro/releases/latest/download/Koro.apk">Télécharger</a></div>':`<h3>Nouveau dans Kôrô</h3><ul>${NOUV.l.map(x=>`<li>${E(x)}</li>`).join('')}</ul><div><button data-n="vu">J'ai vu</button></div>`)+'</div>'};
 $('nv').onclick=e=>{const a=e.target.dataset.n;if(a==='maj')location.reload();if(a==='vu'){S.nv=NOUV.v;garde();annonce()}};
 window.koroMaj=t=>{MA=t;annonce()};
@@ -390,9 +439,9 @@ $('exos').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  if('q'in d){if(b.textContent==='Abandonner'){b.textContent='Oui, abandonner';return}S.exo=null;XE=null;garde();examen()}
  if('k'in d)noter(b);if('r'in d){XE=null;XR=null;photo.co=null;examen();scrollTo(0,0)}};
 // navigation
-const V={examen,soir,emploi,quiz,explique:()=>{abo();expl()},fiches:liste,plan};
+const V={progres,examen,soir,emploi,quiz,explique:()=>{abo();expl()},fiches:liste,plan};
 const vue=()=>{$('n-ex').hidden=!exosDe().length;const h=V[location.hash.slice(1)]?location.hash.slice(1):'soir';for(const k in V)$('v-'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]();annonce()};
-addEventListener('hashchange',()=>{vue();scrollTo(0,0)});
+addEventListener('hashchange',()=>{taire();vue();scrollTo(0,0)});
 $('classe').innerHTML=CL.map(c=>`<option>${c}</option>`).join('');$('classe').onchange=e=>{S.classe=e.target.value;Q=null;garde();vue()};
 const start=d=>{teinte();if(d?.EJ){EJ=d.EJ;EM=d.EM}if(d?.X){X=d.X;vu=d.vu;Q=d.Q}for(const i in d?.t||{})if($(i))$(i).value=d.t[i];$('classe').value=S.classe;vue()};
 const CH=['ex-txt','fi-txt','c-mat','c-date','c-sujet','e-mat','e-a','e-b'],hot=window.claude?.hot;
