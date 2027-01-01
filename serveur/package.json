@@ -1,0 +1,4 @@
+{ "name": "koro-serveur", "private": true, "type": "module", "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" }, "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": { "bindings": {
+    "ANTHROPIC_API_KEY": { "description": "Ta clé d'IA, créée sur platform.claude.com. Elle commence par sk-ant-" },
+    "ADMIN": { "description": "Le mot de passe de ta page de gestion, que tu inventes. Au moins 12 caractères." } } } }
