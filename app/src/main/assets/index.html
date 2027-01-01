@@ -36,7 +36,7 @@ nav{background:var(--band)}nav .wrap{display:flex;gap:4px}nav a{color:var(--on);
 @media(max-width:600px){nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}nav .wrap{padding-inline:4px}nav a{flex:1;text-align:center;padding:14px 0;font-size:13px;border-radius:0}body{padding-bottom:64px}.top label span{display:none}}
 </style>
 <header class="top"><div class="wrap"><div class="brand">Kôrô</div><label><span>Ma classe</span><select id="classe" aria-label="Ma classe"></select></label></div></header>
-<nav aria-label="Menu"><div class="wrap"><a href="#soir">Ce soir</a><a href="#emploi">Emploi</a><a href="#explique">Explique</a><a href="#fiches">Fiches</a><a href="#plan">Plan</a><a href="#examen" id="n-ex" hidden>Examen</a></div></nav>
+<nav aria-label="Menu"><div class="wrap"><a href="#soir">Ce soir</a><a href="#emploi">Emploi</a><a href="#explique">Explique</a><a href="#fiches">Fiches</a><a href="#plan">Plan</a><a href="#examen" id="n-ex">Examen</a></div></nav>
 <main>
 <style>.nv{background:var(--sun);color:#241038}.nv .wrap{padding-block:16px;display:grid;gap:10px}.nv ul{margin:0;padding-left:20px}.nv button,.nv .btn{background:#241038;color:#fff}</style>
 <aside class="nv" id="nv" aria-live="polite" hidden></aside>
@@ -401,7 +401,7 @@ const plan=()=>{const x=exam(),f=futurs(),p=prio();$('c-date').min=jour();$('p-e
 $('c-form').onsubmit=e=>{e.preventDefault();S.ctrl=S.ctrl.concat({id:'c'+Date.now(),m:$('c-mat').value,d:$('c-date').value,s:$('c-sujet').value.trim()});garde();e.target.reset();plan()};
 $('ctrls').onclick=e=>{const b=e.target.closest('button');if(b){S.ctrl=S.ctrl.filter(c=>c.id!==b.dataset.x);garde();plan()}};
 // nouveautés : à chaque mise à jour, augmenter v et dire ce qui change
-const NOUV={v:8,l:['Abonne-toi directement sur WhatsApp, depuis la page Explique.','La correction complète de ton exercice, bien expliquée, que Kôrô peut lire à voix haute.','Pose ta question sur l’exercice, en écrivant ou en parlant : Kôrô te répond avec la voix.']};
+const NOUV={v:9,l:['Le livret Examen est plus facile à retrouver : énoncés et corrigés, pour la 3e et la terminale.','Abonne-toi directement sur WhatsApp, depuis la page Explique.']};
 let MA='';
 const annonce=()=>{const n=$('nv');if(location.hash==='#quiz'||(location.hash==='#examen'&&S.exo)){n.hidden=true;return}if(!S.maj)S.nv=NOUV.v;const neuf=(S.nv||0)<NOUV.v;n.hidden=!MA&&!neuf;
  n.innerHTML=n.hidden?'':'<div class="wrap">'+(MA==='page'?'<h3>Une nouveauté est arrivée dans Kôrô</h3><div><button data-n="maj">Mettre à jour maintenant</button></div>':MA==='apk'?'<h3>Une nouvelle version de l’appli est prête</h3><p>Installe-la par-dessus celle-ci : tu gardes tout.</p><div><a class="btn" href="https://github.com/tiliasse15-a11y/Koro/releases/latest/download/Koro.apk">Télécharger</a></div>':`<h3>Nouveau dans Kôrô</h3><ul>${NOUV.l.map(x=>`<li>${E(x)}</li>`).join('')}</ul><div><button data-n="vu">J'ai vu</button></div>`)+'</div>'};
@@ -429,8 +429,8 @@ const examen=()=>{clearInterval(XTm);const l=exosDe().sort((a,b)=>MAT.indexOf(a.
  v.hidden=!l.length;v.innerHTML=[['e','Énoncés'],['c','Corrigés']].map(([k,t])=>`<button data-v="${k}" class="${XV===k?'':'alt'}" aria-pressed="${XV===k}">${t}</button>`).join('');
  let n=0;
  o.innerHTML=(ms.map(m=>`<h2 class="xm" style="--k:${kl(m)}">${E(m)}</h2>`+l.map((x,i)=>{if(x.m!==m)return'';const fait=S.res?.[idx(x)];
-  if(XV==='c'&&!fait)return'';n++;
-  return`<article class="xo" id="xo-${i}">${tete(x,i)}${XV==='c'?corrige(x):`<div><button data-t="${i}">${fait?'Refaire':'Traiter'} cet exercice</button></div>`}</article>`}).join('')).join('')||'<p>Ce coin est pour les classes d’examen : la 3e et la terminale.</p>')+(l.length&&!n?'<p class="mut" style="margin-top:16px">Traite un exercice d’abord. Son corrigé apparaîtra ici.</p>':'');
+  n++;
+  return`<article class="xo" id="xo-${i}">${tete(x,i)}${XV==='c'&&fait?corrige(x):`${XV==='c'?'<p class="mut">Le corrigé est ici. Il s’ouvre quand tu as traité l’exercice.</p>':''}<div><button data-t="${i}">${fait?'Refaire':'Traiter'} cet exercice</button></div>`}</article>`}).join('')).join('')||'<p><b>Les exercices d’examen sont toujours là, pour la 3e et la terminale.</b><br>Tu es en '+E(S.classe)+'. Change de classe en haut à droite pour les voir.</p>')+(l.length&&!n?'<p class="mut" style="margin-top:16px">Traite un exercice d’abord. Son corrigé apparaîtra ici.</p>':'');
  if(XV==='c')o.querySelectorAll('.xm').forEach(h=>{if(!h.nextElementSibling?.matches('.xo'))h.remove()});o._l=l};
 const fini=x=>{clearInterval(XTm);XE=idx(x);XR=null;photo.co=null;S.exo=null;S.res={...S.res,[XE]:S.res?.[XE]||{d:jour()}};garde();examen()};
 const rendu=r=>`<h2>Ta copie : ${E(r.note)} sur ${E(r.sur)}</h2><p>${E(r.bravo)}</p>${r.points.map(p=>`<div class="vd" data-v="${p.verdict==='juste'?'j':p.verdict==='faux'?'f':'p'}"><b>${E(p.question)} : ${E(p.verdict)}</b><p>${E(p.faute)}</p><p>${E(p.explication)}</p></div>`).join('')}<p><b>Pour la prochaine fois :</b> ${E(r.conseil)}</p><small class="mut">Note donnée par une intelligence artificielle, qui peut se tromper. Compare avec le corrigé.</small>`;
@@ -448,7 +448,7 @@ $('exos').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  if('k'in d)noter(b);if('r'in d){XE=null;XR=null;photo.co=null;examen();scrollTo(0,0)}};
 // navigation
 const V={progres,examen,soir,emploi,quiz,explique:()=>{abo();expl()},fiches:liste,plan};
-const vue=()=>{$('n-ex').hidden=!exosDe().length;const h=V[location.hash.slice(1)]?location.hash.slice(1):'soir';for(const k in V)$('v-'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]();annonce()};
+const vue=()=>{const h=V[location.hash.slice(1)]?location.hash.slice(1):'soir';for(const k in V)$('v-'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]();annonce()};
 addEventListener('hashchange',()=>{taire();MI=null;vue();scrollTo(0,0)});
 $('classe').innerHTML=CL.map(c=>`<option>${c}</option>`).join('');$('classe').onchange=e=>{S.classe=e.target.value;Q=null;garde();vue()};
 const start=d=>{teinte();if(d?.EJ){EJ=d.EJ;EM=d.EM}if(d?.X){X=d.X;vu=d.vu;Q=d.Q}for(const i in d?.t||{})if($(i))$(i).value=d.t[i];$('classe').value=S.classe;vue()};
