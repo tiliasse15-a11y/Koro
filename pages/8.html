@@ -336,9 +336,9 @@ $('g-v').onclick=e=>{const k=e.target.dataset.k;if(k){GV=k;progres()}};
 const copie=(t,el)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw 0}).then(()=>el.textContent='Copié. Colle-le dans WhatsApp.',()=>el.textContent='Impossible de copier ici.');
 $('go').onclick=()=>lance(prog()[0].l.find(x=>x.c)?.c||prio()[0],1);
 // IA
-const SERVEUR='https://koro-serveur.tiliasse15.workers.dev',VENDEUR='';
+const SERVEUR='https://koro-serveur.tiliasse15.workers.dev',VENDEUR='2250709422627';
 const OFFRES=[['Gratuit','0 F','',['Quiz, fiches et emploi du temps','Exercices d’examen avec chrono','Tous les corrigés']],['Base','1 500 F par mois','ou 500 F la semaine',['Tes exercices expliqués en photo','Tes leçons changées en fiches','Ta copie corrigée, avec tes fautes expliquées','100 demandes par mois']],['Pro','2 000 F par mois','ou 750 F la semaine',['Tout ce qu’il y a dans Base','200 demandes par mois','Toutes les prochaines fonctions payantes']]];
-const offres=()=>`<div class="off">${OFFRES.map(o=>`<div class="${o[0]==='Pro'?'pro':''}"><h3>${o[0]}</h3><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}<ul>${o[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`+(VENDEUR?`<div><a class="btn" href="https://wa.me/${VENDEUR}?text=${encodeURIComponent('Bonjour, je veux un abonnement Kôrô.')}">M’abonner sur WhatsApp</a></div>`:'');
+const offres=()=>`<div class="off">${OFFRES.map(o=>`<div class="${o[0]==='Pro'?'pro':''}"><h3>${o[0]}</h3><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}<ul>${o[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`+(VENDEUR?`<div><a class="btn" href="https://wa.me/${VENDEUR}?text=${encodeURIComponent('Bonjour, je veux un abonnement Kôrô : '+(S.classe||'')+'. Base ou Pro, semaine ou mois ? Je choisis : ')}">M’abonner sur WhatsApp</a><p style="margin-top:8px">Ou écris au 07 09 42 26 27. Tu paies par Wave ou Orange Money, puis tu reçois ton code.</p></div>`:'');
 const DANS=location.hostname==='koro.invalid';
 let AB={};try{AB=JSON.parse(localStorage.getItem('koro-abo')||'{}')}catch{}
 if(!AB.app)AB.app=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -401,7 +401,7 @@ const plan=()=>{const x=exam(),f=futurs(),p=prio();$('c-date').min=jour();$('p-e
 $('c-form').onsubmit=e=>{e.preventDefault();S.ctrl=S.ctrl.concat({id:'c'+Date.now(),m:$('c-mat').value,d:$('c-date').value,s:$('c-sujet').value.trim()});garde();e.target.reset();plan()};
 $('ctrls').onclick=e=>{const b=e.target.closest('button');if(b){S.ctrl=S.ctrl.filter(c=>c.id!==b.dataset.x);garde();plan()}};
 // nouveautés : à chaque mise à jour, augmenter v et dire ce qui change
-const NOUV={v:7,l:['La correction complète de ton exercice, bien expliquée, que Kôrô peut lire à voix haute.','Pose ta question sur l’exercice, en écrivant ou en parlant : Kôrô te répond avec la voix.']};
+const NOUV={v:8,l:['Abonne-toi directement sur WhatsApp, depuis la page Explique.','La correction complète de ton exercice, bien expliquée, que Kôrô peut lire à voix haute.','Pose ta question sur l’exercice, en écrivant ou en parlant : Kôrô te répond avec la voix.']};
 let MA='';
 const annonce=()=>{const n=$('nv');if(location.hash==='#quiz'||(location.hash==='#examen'&&S.exo)){n.hidden=true;return}if(!S.maj)S.nv=NOUV.v;const neuf=(S.nv||0)<NOUV.v;n.hidden=!MA&&!neuf;
  n.innerHTML=n.hidden?'':'<div class="wrap">'+(MA==='page'?'<h3>Une nouveauté est arrivée dans Kôrô</h3><div><button data-n="maj">Mettre à jour maintenant</button></div>':MA==='apk'?'<h3>Une nouvelle version de l’appli est prête</h3><p>Installe-la par-dessus celle-ci : tu gardes tout.</p><div><a class="btn" href="https://github.com/tiliasse15-a11y/Koro/releases/latest/download/Koro.apk">Télécharger</a></div>':`<h3>Nouveau dans Kôrô</h3><ul>${NOUV.l.map(x=>`<li>${E(x)}</li>`).join('')}</ul><div><button data-n="vu">J'ai vu</button></div>`)+'</div>'};
