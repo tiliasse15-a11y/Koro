@@ -14,19 +14,53 @@ Quand on te demande du JSON, réponds seulement avec ce JSON.`;
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-store', ...h } });
 const txt = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
 const jour = () => new Date().toISOString().slice(0, 10);
+const semaine = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+const QUI = ['Lion', 'Éléphant', 'Panthère', 'Aigle', 'Buffle', 'Gazelle', 'Crocodile', 'Antilope', 'Calao', 'Tortue', 'Dauphin', 'Guépard'], TEL = ['malin', 'rapide', 'courageux', 'brillant', 'patient', 'curieux', 'solide', 'génial', 'tranquille', 'fort'];
+const CLASSES = ['6e', '5e', '4e', '3e', '2nde', '1re A', '1re C', '1re D', 'Tle A', 'Tle C', 'Tle D'];
 const net = c => { const s = txt(c, 40).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^KORO/, ''); return s.length === 8 ? s : ''; };
 const joli = c => `KORO-${c.slice(0, 4)}-${c.slice(4)}`;
 
 export class Carnet extends DurableObject {
-  async bloqueIp(ip, rate) {
-    const k = 'ip:' + ip, v = (await this.ctx.storage.get(k)) || { n: 0, t: 0 }, now = Date.now();
+  async bloqueIp(ip, rate, max = 15) {
+    const k = 'ip:' + (max === 15 ? '' : 'e:') + ip, v = (await this.ctx.storage.get(k)) || { n: 0, t: 0 }, now = Date.now();
     if (now - v.t > 36e5) { v.n = 0; v.t = now; }
     if (rate) { v.n++; await this.ctx.storage.put(k, v); await this.ctx.storage.setAlarm(now + JOUR); }
-    return v.n >= 15;
+    return v.n >= max;
   }
   async alarm() {
     for (const [k, v] of await this.ctx.storage.list({ prefix: 'ip:' })) if (Date.now() - v.t > 36e5) await this.ctx.storage.delete(k);
     for (const k of (await this.ctx.storage.list({ prefix: 'jour:' })).keys()) if (k !== 'jour:' + jour()) await this.ctx.storage.delete(k);
+    const vieux = [...(await this.ctx.storage.list({ prefix: 'w:', end: 'w:' + semaine(), limit: 5000 })).keys()];
+    for (let i = 0; i < vieux.length; i += 128) await this.ctx.storage.delete(vieux.slice(i, i + 128));
+    const passes = [...(await this.ctx.storage.list({ prefix: 'defi:', end: 'defi:' + jour(), limit: 5000 })).keys()];
+    for (let i = 0; i < passes.length; i += 128) await this.ctx.storage.delete(passes.slice(i, i + 128));
+    if ((await this.ctx.storage.list({ prefix: 'defi:', limit: 1 })).size || (await this.ctx.storage.list({ prefix: 'w:', limit: 1 })).size) await this.ctx.storage.setAlarm(Date.now() + JOUR);
+  }
+  // Classement de la semaine : surnoms choisis dans une liste, jamais de vrai nom.
+  async score(id, classe, nom, points, groupe) {
+    const base = 'w:' + semaine() + ':', k = base + id;
+    if (points < 0) { await this.ctx.storage.delete(k); this.vu = null; return {}; }
+    const v = await this.ctx.storage.get(k), n = { c: classe, n: nom, p: Math.max(points, v?.c === classe ? v.p : 0), g: groupe };
+    if (!v || v.p !== n.p || v.c !== n.c || v.n !== n.n || v.g !== n.g) {
+      await this.ctx.storage.put(k, n);
+      if (this.vu?.base === base) this.vu.l.set(k, n);
+      if (!await this.ctx.storage.getAlarm()) await this.ctx.storage.setAlarm(Date.now() + JOUR);
+    }
+    if (!this.vu || this.vu.base !== base) this.vu = { base, l: await this.ctx.storage.list({ prefix: base }) };
+    const rang = f => {
+      const l = [...this.vu.l].filter(([, x]) => x.p > 0 && f(x)).sort((a, b) => b[1].p - a[1].p), i = l.findIndex(([x]) => x === k);
+      return { total: l.length, rang: i + 1, tete: l.slice(0, 10).map(([x, y]) => ({ n: y.n, p: y.p, moi: x === k })) };
+    };
+    return { classe: rang(x => x.c === classe), groupe: groupe ? rang(x => x.g === groupe) : null };
+  }
+  async defi(id, classe, ok) {
+    const d = 'defi:' + jour() + ':', k = d + classe, v = (await this.ctx.storage.get(k)) || { o: 0, n: 0 };
+    if (!await this.ctx.storage.get(d + 'vu:' + id)) {
+      v.n++; if (ok) v.o++;
+      await this.ctx.storage.put(d + 'vu:' + id, 1); await this.ctx.storage.put(k, v);
+      if (!await this.ctx.storage.getAlarm()) await this.ctx.storage.setAlarm(Date.now() + JOUR);
+    }
+    return v;
   }
   async creer(nom, jours, quota, niveau) {
     let c;
@@ -124,13 +158,22 @@ export default {
     }
 
     const code = net(b.code), app = txt(b.appareil, 64);
+    if (u.pathname === '/defi') {
+      if (!/^[a-f0-9]{24}$/.test(app) || !CLASSES.includes(b.classe)) return json({ erreur: 'Demande illisible.' }, 400, C);
+      return json(await carnet.defi(app, b.classe, b.ok === true), 200, C);
+    }
+    if (u.pathname === '/score') {
+      const [x, y, z] = Array.isArray(b.nom) ? b.nom.map(Number) : [], p = Math.floor(+b.points), g = txt(b.groupe, 8).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!/^[a-f0-9]{24}$/.test(app) || !CLASSES.includes(b.classe) || !QUI[x] || !TEL[y] || !(z >= 10 && z <= 99) || !Number.isFinite(p)) return json({ erreur: 'Demande illisible.' }, 400, C);
+      return json(await carnet.score(app, b.classe, `${QUI[x]} ${TEL[y]} ${Math.floor(z)}`, Math.min(p, 5000), g), 200, C);
+    }
     if (!['/etat', '/ia', '/signaler'].includes(u.pathname)) return json({ erreur: 'Page inconnue.' }, 404, C);
     if (app.length < 8) return json({ erreur: 'Demande illisible.' }, 400, C);
-    if (await carnet.bloqueIp(ip, false)) return json({ erreur: 'Trop d’essais avec un mauvais code. Attends une heure.' }, 429, C);
+    if (await carnet.bloqueIp(ip, false, 300)) return json({ erreur: 'Trop d’essais avec un mauvais code. Attends une heure.' }, 429, C);
     const texte = txt(b.texte, 20000), image = typeof b.image === 'string' && /^[A-Za-z0-9+/]+=*$/.test(b.image) ? b.image : '', compte = u.pathname === '/ia';
     if (compte && !texte) return json({ erreur: 'Demande vide.' }, 400, C);
     const o = await carnet.ouvrir(code, app, compte, +env.PLAFOND_JOUR || 300);
-    if (o.erreur) { if (o.faux) await carnet.bloqueIp(ip, true); return json({ erreur: o.erreur }, o.s, C); }
+    if (o.erreur) { if (o.faux) await carnet.bloqueIp(ip, true, 300); return json({ erreur: o.erreur }, o.s, C); }
     if (u.pathname === '/signaler') { await carnet.signaler(code, txt(b.texte, 1500)); return json({ ok: true }, 200, C); }
     if (!compte) return json(o, 200, C);
     try { return json({ texte: await ia(env, texte, image), ...o }, 200, C); }
