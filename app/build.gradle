@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+def cle = System.getenv('KORO_JKS')
+android {
+    namespace 'ci.koro.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ci.koro.app'
+        minSdk 24
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+    signingConfigs {
+        koro {
+            if (cle) {
+                storeFile file(cle)
+                storePassword System.getenv('KORO_MDP')
+                keyAlias 'koro'
+                keyPassword System.getenv('KORO_MDP')
+            }
+        }
+    }
+    buildTypes { release { if (cle) signingConfig signingConfigs.koro } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -1,0 +1,16 @@
+import {execSync} from 'child_process';import fs from 'fs';const sh=c=>{try{return execSync(c,{encoding:'utf8',timeout:40000,stdio:['ignore','pipe','pipe']})}catch(e){return 'ECHEC '+String(e.message).slice(0,200)}},dors=t=>new Promise(r=>setTimeout(r,t));
+const version=()=>(sh('adb shell dumpsys package ci.koro.app').match(/versionCode=(\d+)/)||[])[1];
+const ouvre=()=>sh('adb shell monkey -p ci.koro.app -c android.intent.category.LAUNCHER 1');
+const lien=async()=>{const p=sh('adb shell pidof ci.koro.app').trim();sh('adb forward tcp:9222 localabstract:webview_devtools_remote_'+p);const l=await(await fetch('http://127.0.0.1:9222/json')).json();const w=new WebSocket(l[0].webSocketDebuggerUrl);await new Promise(r=>w.onopen=r);let n=0;const P={};w.onmessage=m=>{const j=JSON.parse(m.data);if(P[j.id])P[j.id](j.result)};
+ return e=>new Promise(r=>{P[++n]=r;w.send(JSON.stringify({id:n,method:'Runtime.evaluate',params:{expression:e,returnByValue:true,userGesture:true}}));setTimeout(()=>r({}),5000)}).then(r=>r.result?.value)};
+const ecran=()=>{sh('adb shell uiautomator dump /sdcard/u.xml');return sh('adb shell cat /sdcard/u.xml')};
+const textes=x=>[...x.matchAll(/text="([^"]+)"/g)].map(m=>m[1]).join(' | ').slice(0,260);
+const touche=(x,re)=>{const n=[...x.matchAll(/<node [^>]*>/g)].map(m=>m[0]).find(t=>re.test(t));if(!n)return false;const b=n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);sh(`adb shell input tap ${(+b[1]+ +b[3])/2} ${(+b[2]+ +b[4])/2}`);return true};
+ouvre();await dors(20000);let ev=await lien();
+await ev("(()=>{localStorage.koro=JSON.stringify({role:'eleve',classe:'3e',an:'2027-08-01',nv:99,maj:1});location.hash='blanc';location.reload()})()");await dors(5000);
+console.log('RES moteur',await ev("navigator.userAgent.match(/Chrome.[0-9]+/)[0]"),'page',JSON.stringify(await ev("document.getElementById('blanc').innerText.slice(0,330)")));
+await ev("document.querySelector('#blanc [data-e]').click()");await dors(800);console.log('RES essai',await ev("document.querySelectorAll('.blk button').length+' '+document.querySelector('#blanc h2').textContent"));
+await ev("document.querySelector('#blanc .opts button').click()");await dors(300);console.log('RES repondu',await ev("document.querySelectorAll('.blk .j').length"));
+await ev("KoroVoix.rappel(1,String(Date.now()+45000),'Grand examen Kôrô','Ça commence à 9 h.','blanc')");await dors(3000);let x=ecran();console.log('RES permission',textes(x).slice(0,160),touche(x,/text="(Allow|ALLOW)"/));await dors(1500);
+await ev("location.hash='soir'");sh('adb shell input keyevent 3');let vu='';for(let i=0;i<22&&!vu;i++){await dors(10000);vu=(sh('adb shell dumpsys notification --noredact').match(/Grand examen K[^\n]*/)||[''])[0]}console.log('RES notification',vu.slice(0,90));
+sh('adb shell cmd statusbar expand-notifications');sh('adb shell service call statusbar 1');await dors(2500);x=ecran();console.log('RES touche',touche(x,/text="Grand examen/));await dors(6000);try{ev=await lien();console.log('RES ouvre',await ev('location.hash'))}catch(e){console.log('RES ouvre echec',e.message)}process.exit(0);
