@@ -21,7 +21,10 @@ public class MainActivity extends Activity {
     private static final String HOTE = "koro.invalid";
     private WebView web;
     private ValueCallback<Uri[]> attente;
-    private MiseAJour maj;
+    MiseAJour maj;
+    Installeur installeur;
+    boolean visible;
+    private boolean sortie;
     private Voix voix;
     private volatile String neuf = "";
     private boolean prete;
@@ -31,6 +34,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle etat) {
         super.onCreate(etat);
         maj = new MiseAJour(this);
+        installeur = new Installeur(this);
         web = new WebView(this);
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
@@ -56,7 +60,7 @@ public class MainActivity extends Activity {
                 if (HOTE.equals(u.getHost())) return false;
                 if ("https".equals(u.getScheme())) {
                     try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                        sortir(new Intent(Intent.ACTION_VIEW, u));
                     } catch (ActivityNotFoundException e) {
                         // Pas de navigateur : on reste dans l'appli.
                     }
@@ -122,7 +126,21 @@ public class MainActivity extends Activity {
                 neuf = r;
                 prevenir();
             });
+            if (maj.appli() > 0 && installeur.telecharger(maj.appli())) runOnUiThread(() -> {
+                dire("koroAppli", "");
+                if (visible) installeur.retour();
+            });
         }).start();
+    }
+
+    /** Ouvre une autre appli. On ne profite pas de cette sortie pour se mettre à jour : l'élève va revenir. */
+    void sortir(Intent i) {
+        sortie = true;
+        startActivity(i);
+    }
+
+    void dire(String fonction, String texte) {
+        if (!isDestroyed()) web.evaluateJavascript("window." + fonction + "&&" + fonction + "(" + org.json.JSONObject.quote(texte) + ")", null);
     }
 
     /** Affiche le bandeau de nouveauté, une seule fois, quand la page est prête. */
@@ -154,9 +172,26 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
+        sortie = false;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        installeur.retour();
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
+        visible = false;
         voix.silence();
+        if (!sortie && attente == null && prete) web.evaluateJavascript("!!(window.koroLibre&&koroLibre())", libre -> {
+            if ("true".equals(libre) && !visible) installeur.siPossibleSansDemander();
+        });
     }
 
     @Override

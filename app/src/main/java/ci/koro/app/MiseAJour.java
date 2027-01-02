@@ -20,6 +20,7 @@ final class MiseAJour {
     private final Context c;
     private final SharedPreferences p;
     private final int fournie;
+    private int appli;
 
     MiseAJour(Context c) {
         this.c = c;
@@ -57,12 +58,19 @@ final class MiseAJour {
         return true;
     }
 
+    /** Numéro de la nouvelle appli en ligne, ou 0. Connu après chercher(). */
+    int appli() {
+        return appli;
+    }
+
     /** Renvoie "page", "apk" ou "" s'il n'y a rien de neuf. À appeler hors du fil principal. */
     String chercher() {
         try {
             JSONObject j = new JSONObject(new String(telecharger("maj.json"), "UTF-8"));
             int v = j.getInt("version");
-            String reponse = j.optInt("apk", 0) > c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode ? "apk" : "";
+            int n = j.optInt("apk", 0);
+            appli = n > c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode ? n : 0;
+            String reponse = appli > 0 ? "apk" : "";
             int avant = recue();
             if (v <= Math.max(fournie, avant) || v == p.getInt("refusee", 0)) return reponse;
             byte[] page = telecharger(j.getString("page"));

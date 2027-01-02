@@ -90,12 +90,18 @@ final class Voix implements RecognitionListener {
         return true;
     }
 
+    /** L'élève accepte d'installer la nouvelle appli. */
+    @JavascriptInterface
+    public void installer() {
+        a.runOnUiThread(() -> a.installeur.installer());
+    }
+
     /** Ouvre l'appli Wave pour payer. Répond faux si elle n'est pas installée. */
     @JavascriptInterface
     public boolean wave() {
         Intent i = a.getPackageManager().getLaunchIntentForPackage("com.wave.personal");
         if (i == null) return false;
-        a.runOnUiThread(() -> a.startActivity(i));
+        a.runOnUiThread(() -> a.sortir(i));
         return true;
     }
 
