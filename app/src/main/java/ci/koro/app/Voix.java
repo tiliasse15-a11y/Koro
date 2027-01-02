@@ -90,6 +90,15 @@ final class Voix implements RecognitionListener {
         return true;
     }
 
+    /** Ouvre l'appli Wave pour payer. Répond faux si elle n'est pas installée. */
+    @JavascriptInterface
+    public boolean wave() {
+        Intent i = a.getPackageManager().getLaunchIntentForPackage("com.wave.personal");
+        if (i == null) return false;
+        a.runOnUiThread(() -> a.startActivity(i));
+        return true;
+    }
+
     /** Garde l'écran allumé pendant un appel. */
     @JavascriptInterface
     public void veille(boolean oui) {

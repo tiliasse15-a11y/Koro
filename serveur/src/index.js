@@ -18,6 +18,9 @@ const jour = () => new Date().toISOString().slice(0, 10);
 const semaine = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
 const QUI = ['Lion', 'Éléphant', 'Panthère', 'Aigle', 'Buffle', 'Gazelle', 'Crocodile', 'Antilope', 'Calao', 'Tortue', 'Dauphin', 'Guépard'], TEL = ['malin', 'rapide', 'courageux', 'brillant', 'patient', 'curieux', 'solide', 'génial', 'tranquille', 'fort'];
 const CLASSES = ['6e', '5e', '4e', '3e', '2nde', '1re A', '1re C', '1re D', 'Tle A', 'Tle C', 'Tle D'];
+// Les quatre abonnements : prix, niveau, durée, nombre de demandes. Le prix vient d'ici, jamais du téléphone.
+const OFFRES = [{ p: 750, v: 'base', j: 30, q: 100, n: 'Base 1 mois' }, { p: 250, v: 'base', j: 7, q: 30, n: 'Base 1 semaine' }, { p: 1000, v: 'pro', j: 30, q: 200, n: 'Pro 1 mois' }, { p: 500, v: 'pro', j: 7, q: 60, n: 'Pro 1 semaine' }];
+const lienWave = t => { try { const u = new URL(t); return u.protocol === 'https:' && u.hostname === 'pay.wave.com' && !u.username && !u.port ? u.href : ''; } catch { return ''; } };
 const net = c => { const s = txt(c, 40).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^KORO/, ''); return s.length === 8 ? s : ''; };
 const joli = c => `KORO-${c.slice(0, 4)}-${c.slice(4)}`;
 
@@ -129,7 +132,8 @@ export class Carnet extends DurableObject {
     for (let i = 0; i < vieux.length; i += 128) await this.ctx.storage.delete(vieux.slice(i, i + 128));
     const passes = [...(await this.ctx.storage.list({ prefix: 'defi:', end: 'defi:' + jour(), limit: 5000 })).keys()];
     for (let i = 0; i < passes.length; i += 128) await this.ctx.storage.delete(passes.slice(i, i + 128));
-    if ((await this.ctx.storage.list({ prefix: 'defi:', limit: 1 })).size || (await this.ctx.storage.list({ prefix: 'w:', limit: 1 })).size) await this.ctx.storage.setAlarm(Date.now() + JOUR);
+    let reste = 0; for (const [k, d] of await this.ctx.storage.list({ prefix: 'dem:' })) if (Date.now() - d.t > 45 * JOUR) await this.ctx.storage.delete(k); else reste++;
+    if (reste || (await this.ctx.storage.list({ prefix: 'defi:', limit: 1 })).size || (await this.ctx.storage.list({ prefix: 'w:', limit: 1 })).size) await this.ctx.storage.setAlarm(Date.now() + JOUR);
   }
   // Classement de la semaine : surnoms choisis dans une liste, jamais de vrai nom.
   async score(id, classe, nom, points, groupe) {
@@ -167,7 +171,8 @@ export class Carnet extends DurableObject {
     const l = [...await this.ctx.storage.list({ prefix: 'c:' })].map(([k, v]) => ({ code: joli(k.slice(2)), ...v, app: v.app.length })).sort((a, b) => b.cree - a.cree);
     const s = [...(await this.ctx.storage.list({ prefix: 's:', reverse: true, limit: 50 })).values()];
     for (const x of s) if (x.app) x.ban = !!await this.ctx.storage.get('ban:' + x.app);
-    return { codes: l, signalements: s, aujourdhui: (await this.ctx.storage.get('jour:' + jour())) || 0, panne: (await this.ctx.storage.get('panne')) || null };
+    const dem = [...await this.ctx.storage.list({ prefix: 'dem:' })].map(([k, d]) => ({ app: k.slice(4), ...d, code: d.code ? joli(d.code) : '', offre: OFFRES[d.o].n, prix: d.prix })).sort((a, b) => (b.e === 'attente') - (a.e === 'attente') || b.t - a.t).slice(0, 100);
+    return { demandes: dem, mtn: (await this.ctx.storage.get('mtn')) || '', wave: (await this.ctx.storage.get('wave')) || '', codes: l, signalements: s, aujourdhui: (await this.ctx.storage.get('jour:' + jour())) || 0, panne: (await this.ctx.storage.get('panne')) || null };
   }
   async modifier(code, action) {
     const k = 'c:' + code, v = await this.ctx.storage.get(k);
@@ -200,6 +205,34 @@ export class Carnet extends DurableObject {
     return { reste: v.quota - v.n, fin: v.fin, niveau: v.niveau };
   }
   async panne(e) { await this.ctx.storage.put('panne', { t: Date.now(), e: txt(e, 80) }); }
+  // Demandes d'abonnement : l'élève dit qu'il a payé, le gérant vérifie dans Wave, puis le code part tout seul.
+  async demander(app, offre, tel, classe, code, par) {
+    const k = 'dem:' + app, avant = await this.ctx.storage.get(k), j = 'jour:' + jour() + ':a', n = (await this.ctx.storage.get(j + app)) || 0, tot = (await this.ctx.storage.get(j)) || 0;
+    if (n >= 6 || tot >= 500) return { erreur: 'Trop de demandes aujourd’hui. Écris-nous sur WhatsApp.' };
+    await this.ctx.storage.put(j + app, n + 1); await this.ctx.storage.put(j, tot + 1);
+    const ref = avant?.e === 'attente' ? avant.ref : Array.from(crypto.getRandomValues(new Uint32Array(4)), x => ALPHA[x % ALPHA.length]).join('');
+    await this.ctx.storage.put(k, { ref, o: offre, prix: OFFRES[offre].p, par, tel, classe, t: Date.now(), e: 'attente', code: code && await this.ctx.storage.get('c:' + code) ? code : '' });
+    if (!await this.ctx.storage.getAlarm()) await this.ctx.storage.setAlarm(Date.now() + JOUR);
+    return { ref };
+  }
+  async suivre(app) {
+    const d = await this.ctx.storage.get('dem:' + app);
+    return { wave: (await this.ctx.storage.get('wave')) || '', mtn: (await this.ctx.storage.get('mtn')) || '', demande: d ? { ref: d.ref, o: d.o, e: d.e, ...(d.e === 'ok' ? { code: joli(d.code) } : {}) } : null };
+  }
+  async repondre(app, oui) {
+    const k = 'dem:' + app, d = await this.ctx.storage.get(k);
+    if (!d || d.e !== 'attente') return { erreur: 'Cette demande est déjà traitée.' };
+    const o = OFFRES[d.o];
+    if (oui) {
+      const v = d.code && await this.ctx.storage.get('c:' + d.code);
+      if (v) { Object.assign(v, { niveau: o.v, jours: o.j, quota: o.q, n: 0, stop: false }); if (v.fin) v.fin = Math.max(v.fin, Date.now()) + o.j * JOUR; await this.ctx.storage.put('c:' + d.code, v); }
+      else d.code = net(await this.creer(d.tel, o.j, o.q, o.v));
+    }
+    d.e = oui ? 'ok' : 'non'; d.r = Date.now(); await this.ctx.storage.put(k, d);
+    return { ok: true, code: oui ? joli(d.code) : '' };
+  }
+  async reglerWave(l) { await this.ctx.storage.put('wave', l); }
+  async reglerMtn(n) { await this.ctx.storage.put('mtn', n); }
   async rendre(code) {
     const k = 'c:' + code, v = await this.ctx.storage.get(k);
     if (v && v.n > 0) { v.n--; await this.ctx.storage.put(k, v); }
@@ -260,6 +293,9 @@ export default {
       if (a === 'liste') return json({ ...await carnet.liste(), plafond: +env.PLAFOND_JOUR || 300, cle: !!env.ANTHROPIC_API_KEY });
       if (a === 'creer') return json({ code: await carnet.creer(txt(b.nom, 60).trim() || 'Sans nom', ent(b.jours, 30, 400), ent(b.quota, 100, 2000), b.niveau === 'pro' ? 'pro' : 'base') });
       if (['bloquer', 'prolonger', 'appareils', 'niveau'].includes(a)) return json({ ok: await carnet.modifier(net(b.code), a) });
+      if (a === 'repondre' && /^[a-f0-9]{24}$/.test(b.app)) return json(await carnet.repondre(b.app, b.oui === true));
+      if (a === 'wave') { const l = txt(b.lien, 300).trim(), ok = lienWave(l); if (l && !ok) return json({ erreur: 'Ce n’est pas un lien de paiement Wave. Il commence par https://pay.wave.com/' }, 400); await carnet.reglerWave(ok); return json({ ok: true }); }
+      if (a === 'mtn') { const n = txt(b.num, 30).replace(/\D/g, ''); if (n && n.length !== 10) return json({ erreur: 'Un numéro MTN a 10 chiffres.' }, 400); await carnet.reglerMtn(n); return json({ ok: true }); }
       if (a === 'bannir' && /^[a-f0-9]{24}$/.test(b.app)) return json({ ok: await carnet.bannir(b.app) });
       return json({ erreur: 'Action inconnue.' }, 404);
     }
@@ -268,6 +304,14 @@ export default {
     if (u.pathname === '/defi') {
       if (!/^[a-f0-9]{24}$/.test(app) || !CLASSES.includes(b.classe)) return json({ erreur: 'Demande illisible.' }, 400, C);
       return json(await carnet.defi(app, b.classe, b.ok === true), 200, C);
+    }
+    if (u.pathname === '/suivi') return /^[a-f0-9]{24}$/.test(app) ? json(await carnet.suivre(app), 200, C) : json({ erreur: 'Demande illisible.' }, 400, C);
+    if (u.pathname === '/demande') {
+      const tel = txt(b.tel, 30).replace(/\D/g, '');
+      if (!/^[a-f0-9]{24}$/.test(app) || !Number.isInteger(b.offre) || !OFFRES[b.offre] || !CLASSES.includes(b.classe)) return json({ erreur: 'Demande illisible.' }, 400, C);
+      if (tel.length < 8 || tel.length > 15) return json({ erreur: 'Écris le numéro qui a payé, avec tous ses chiffres.' }, 400, C);
+      const r = await carnet.demander(app, b.offre, tel, b.classe, code, ({ om: 'Orange Money', mtn: 'MTN MoMo' })[b.par] || 'Wave');
+      return json(r, r.erreur ? 429 : 200, C);
     }
     if (u.pathname === '/score') {
       const [x, y, z] = Array.isArray(b.nom) ? b.nom.map(Number) : [], p = Math.floor(+b.points), g = txt(b.groupe, 8).toUpperCase().replace(/[^A-Z0-9]/g, '');
