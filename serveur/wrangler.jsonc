@@ -2,7 +2,7 @@
   "name": "koro-serveur",
   "main": "src/index.js",
   "compatibility_date": "2026-09-01",
-  "vars": { "MODELE": "claude-haiku-5-5", "PLAFOND_JOUR": "300" },
+  "vars": { "MODELE": "claude-haiku-5-5", "PLAFOND_JOUR": "300", "DUELS_JOUR": "150" },
   "durable_objects": { "bindings": [{ "name": "CARNET", "class_name": "Carnet" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Carnet"] }]
 }

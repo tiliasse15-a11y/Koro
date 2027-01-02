@@ -18,6 +18,7 @@ import org.json.JSONObject;
 /** La voix de Kôrô : lit à voix haute et écoute les réponses, avec les outils du téléphone. */
 final class Voix implements RecognitionListener {
     static final int DEMANDE_MICRO = 2;
+    static final int DEMANDE_AMI = 3;
     private final MainActivity a;
     private final WebView web;
     private TextToSpeech tts;
@@ -80,6 +81,12 @@ final class Voix implements RecognitionListener {
     /** Dit à la page que cette version sait tenir une conversation. */
     @JavascriptInterface
     public boolean continu() {
+        return true;
+    }
+
+    /** Dit à la page que cette version sait faire parler deux amis ensemble. */
+    @JavascriptInterface
+    public boolean amis() {
         return true;
     }
 

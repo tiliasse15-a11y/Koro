@@ -27,9 +27,103 @@ export class Carnet extends DurableObject {
     if (rate) { v.n++; await this.ctx.storage.put(k, v); await this.ctx.storage.setAlarm(now + JOUR); }
     return v.n >= max;
   }
+  // Duel en direct. Chaque salle est un Carnet à part, nommé par son code secret. Deux téléphones au maximum.
+  // Le son passe d'un ami à l'autre seulement si les deux ont accepté. Il n'est jamais enregistré.
+  async fetch(req) {
+    const u = new URL(req.url), a = u.searchParams.get('a'), n = u.searchParams.get('n'), voix = u.searchParams.get('v') === '1';
+    const [c, s] = Object.values(new WebSocketPair()), non = m => { s.accept(); s.send(JSON.stringify({ t: 'fin', m })); s.close(1000); return new Response(null, { status: 101, webSocket: c }); };
+    let v = await this.ctx.storage.get('salle');
+    if (!v) {
+      if (u.searchParams.get('c') !== '1') return non('Ce duel n’existe pas ou il est terminé. Demande un nouveau code à ton ami.');
+      v = { m: {}, go: 0, fin: 0 }; await this.ctx.storage.setAlarm(Date.now() + 36e5);
+    }
+    if (v.fin) return non('Ce duel est terminé.');
+    if (!v.m[a]) {
+      const autres = Object.keys(v.m);
+      if (autres.length >= 2) return non('Il y a déjà deux joueurs dans ce duel.');
+      if (autres.length && await this.env.CARNET.get(this.env.CARNET.idFromName('koro')).separes(a, autres[0])) return non('Ce duel n’est pas possible.');
+      v.m[a] = { n, ok: null };
+    }
+    v.m[a].voix = voix;
+    this.salle = v; await this.ctx.storage.put('salle', v);
+    for (const w of this.ctx.getWebSockets(a)) try { w.close(1000, 'remplace'); } catch { }
+    this.ctx.acceptWebSocket(s, [a]); s.serializeAttachment(a);
+    this.etat(v);
+    return new Response(null, { status: 101, webSocket: c });
+  }
+  etat(v, sauf) {
+    const la = this.ctx.getWebSockets().filter(w => w !== sauf && w.readyState === 1), qui = new Set(la.map(w => w.deserializeAttachment()));
+    for (const w of la) {
+      const a = w.deserializeAttachment(), b = Object.keys(v.m).find(x => x !== a), l = v.m[b];
+      try { w.send(JSON.stringify({ t: 'etat', go: !!v.go, tour: v.tour || 0, moi: v.m[a].ok, lui: l ? { n: l.n, ok: l.ok, voix: l.voix, la: qui.has(b) } : null })); } catch { }
+    }
+  }
+  async clore(v, m, sauf) {
+    v.fin = 1; await this.ctx.storage.put('salle', v);
+    for (const w of this.ctx.getWebSockets()) try { if (w !== sauf) w.send(JSON.stringify({ t: 'fin', m })); w.close(1000, 'fin'); } catch { }
+  }
+  async webSocketMessage(ws, d) {
+    const a = ws.deserializeAttachment(), v = this.salle || await this.ctx.storage.get('salle');
+    if (!v || v.fin) return;
+    const autre = () => this.ctx.getWebSockets().filter(w => w !== ws && w.deserializeAttachment() !== a && w.readyState === 1);
+    if (typeof d !== 'string') {
+      const t = Date.now(), k = this.debit ||= {}, x = k[a] && t - k[a].t < 1000 ? k[a] : k[a] = { t, n: 0 };
+      if (d.byteLength > 2000 || ++x.n > 20 || !v.go || !Object.values(v.m).every(m => m.ok === true)) return;
+      this.salle = v;
+      for (const w of autre()) try { w.send(d); } catch { }
+      return;
+    }
+    const q = this.mots ||= {}, y = q[a] && Date.now() - q[a].t < 1e4 ? q[a] : q[a] = { t: Date.now(), n: 0 };
+    if (++y.n > 30) return;
+    let j; try { j = d.length < 600 && JSON.parse(d); } catch { }
+    if (!j) return;
+    if (j.t === 'p') ws.send('{"t":"p"}');
+    if (j.t === 'choix') {
+      v.m[a].ok = j.ok === true;
+      const l = Object.values(v.m);
+      if (!v.go && l.length === 2 && l.every(m => m.ok !== null)) { v.go = Date.now(); await this.ctx.storage.setAlarm(v.go + 18e5); }
+      this.salle = v; await this.ctx.storage.put('salle', v); this.etat(v);
+    }
+    if (j.t === 'encore' && v.go && j.k === (v.tour || 0)) { v.tour = j.k + 1; this.salle = v; await this.ctx.storage.put('salle', v); this.etat(v); }
+    if (j.t === 'pt') for (const w of autre()) w.send(JSON.stringify({ t: 'pt', n: Math.min(Math.max(+j.n | 0, 0), 10), ok: Math.min(Math.max(+j.ok | 0, 0), 10), s: Math.min(Math.max(+j.s | 0, 0), 9999) }));
+    if (j.t === 'fin') { this.salle = null; await this.clore(v, 'Ton ami a raccroché.', ws); }
+    if (j.t === 'signaler') {
+      const b = Object.keys(v.m).find(x => x !== a);
+      if (b) await this.env.CARNET.get(this.env.CARNET.idFromName('koro')).plainte(a, b, v.m[a].n, v.m[b].n, txt(j.m, 80));
+      this.salle = null; await this.clore(v, 'Ton ami a quitté le duel.', ws);
+    }
+  }
+  async webSocketClose(ws) { const v = await this.ctx.storage.get('salle'); try { ws.close(); } catch { } if (v && !v.fin) this.etat(v, ws); }
+  async webSocketError(ws) { await this.webSocketClose(ws); }
+  // Appels : plafond du jour, signalements et téléphones bloqués.
+  async entrer(app, nouveau, plafond) {
+    if (await this.ctx.storage.get('ban:' + app)) return 'Les duels en direct sont bloqués sur ce téléphone, à cause de signalements.';
+    if (!nouveau) return '';
+    const k = 'jour:' + jour() + ':d', n = (await this.ctx.storage.get(k)) || 0, m = (await this.ctx.storage.get(k + app)) || 0;
+    if (n >= plafond || m >= 20) return 'Il y a trop de duels en direct aujourd’hui. Essaie le duel simple, ou reviens demain.';
+    await this.ctx.storage.put(k, n + 1); await this.ctx.storage.put(k + app, m + 1);
+    if (!await this.ctx.storage.getAlarm()) await this.ctx.storage.setAlarm(Date.now() + JOUR);
+    return '';
+  }
+  async separes(a, b) { return !!await this.ctx.storage.get('sep:' + [a, b].sort().join(':')); }
+  async plainte(de, sur, nomDe, nomSur, motif) {
+    await this.ctx.storage.put('sep:' + [de, sur].sort().join(':'), 1);
+    const k = 'pl:' + sur, l = (await this.ctx.storage.get(k)) || [];
+    if (!l.includes(de)) l.push(de);
+    await this.ctx.storage.put(k, l.slice(-20));
+    if (l.length >= 3) await this.ctx.storage.put('ban:' + sur, 1);
+    await this.ctx.storage.put('s:' + String(Date.now()).padStart(15, '0'), { code: 'Duel', texte: `${nomDe} signale ${nomSur} : ${motif || 'sans motif'}. Signalé par ${l.length} personne(s).`, t: Date.now(), app: sur });
+  }
+  async bannir(app) { const k = 'ban:' + app; if (await this.ctx.storage.get(k)) await this.ctx.storage.delete(k); else await this.ctx.storage.put(k, 1); return true; }
   async alarm() {
+    const sl = await this.ctx.storage.get('salle');
+    if (sl) {
+      if (!sl.fin) { this.salle = null; await this.clore(sl, 'Le temps du duel est terminé.'); await this.ctx.storage.setAlarm(Date.now() + 36e5); }
+      else await this.ctx.storage.deleteAll();
+      return;
+    }
     for (const [k, v] of await this.ctx.storage.list({ prefix: 'ip:' })) if (Date.now() - v.t > 36e5) await this.ctx.storage.delete(k);
-    for (const k of (await this.ctx.storage.list({ prefix: 'jour:' })).keys()) if (k !== 'jour:' + jour()) await this.ctx.storage.delete(k);
+    for (const k of (await this.ctx.storage.list({ prefix: 'jour:' })).keys()) if (!k.startsWith('jour:' + jour())) await this.ctx.storage.delete(k);
     const vieux = [...(await this.ctx.storage.list({ prefix: 'w:', end: 'w:' + semaine(), limit: 5000 })).keys()];
     for (let i = 0; i < vieux.length; i += 128) await this.ctx.storage.delete(vieux.slice(i, i + 128));
     const passes = [...(await this.ctx.storage.list({ prefix: 'defi:', end: 'defi:' + jour(), limit: 5000 })).keys()];
@@ -71,6 +165,7 @@ export class Carnet extends DurableObject {
   async liste() {
     const l = [...await this.ctx.storage.list({ prefix: 'c:' })].map(([k, v]) => ({ code: joli(k.slice(2)), ...v, app: v.app.length })).sort((a, b) => b.cree - a.cree);
     const s = [...(await this.ctx.storage.list({ prefix: 's:', reverse: true, limit: 50 })).values()];
+    for (const x of s) if (x.app) x.ban = !!await this.ctx.storage.get('ban:' + x.app);
     return { codes: l, signalements: s, aujourdhui: (await this.ctx.storage.get('jour:' + jour())) || 0 };
   }
   async modifier(code, action) {
@@ -141,6 +236,15 @@ export default {
     const C = { 'access-control-allow-origin': APPLI, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST', vary: 'origin' };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: C });
     if (req.method === 'GET' && u.pathname === '/') return new Response(PAGE, { headers: { 'content-type': 'text/html;charset=utf-8', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'self';base-uri 'none';form-action 'none';frame-ancestors 'none'" } });
+    if (u.pathname === '/duel') {
+      const q = u.searchParams, a = q.get('a') || '', [x, y, z] = (q.get('n') || '').split('-').map(Number), nom = QUI[x] && TEL[y] && z >= 10 && z <= 99 && `${QUI[x]} ${TEL[y]} ${Math.floor(z)}`;
+      if (req.headers.get('upgrade') !== 'websocket' || req.headers.get('origin') !== APPLI) return json({ erreur: 'Page inconnue.' }, 404);
+      if (!/^[A-HJKMN][A-HJKMNP-Z2-9]{9}$/.test(q.get('r') || '') || !/^[a-f0-9]{24}$/.test(a) || !nom) return json({ erreur: 'Demande illisible.' }, 400);
+      const m = await carnet.entrer(a, q.get('c') === '1', +env.DUELS_JOUR || 150);
+      if (m) { const [c, s] = Object.values(new WebSocketPair()); s.accept(); s.send(JSON.stringify({ t: 'fin', m })); s.close(1000); return new Response(null, { status: 101, webSocket: c }); }
+      u.searchParams.set('n', nom);
+      return env.CARNET.get(env.CARNET.idFromName('duel:' + q.get('r'))).fetch(new Request(u, req));
+    }
     if (req.method !== 'POST') return json({ erreur: 'Page inconnue.' }, 404);
     if (+(req.headers.get('content-length') || 0) > 3e6) return json({ erreur: 'Photo trop lourde.' }, 413, C);
     let b; try { b = await req.json(); } catch { return json({ erreur: 'Demande illisible.' }, 400, C); }
@@ -154,6 +258,7 @@ export default {
       if (a === 'liste') return json({ ...await carnet.liste(), plafond: +env.PLAFOND_JOUR || 300, cle: !!env.ANTHROPIC_API_KEY });
       if (a === 'creer') return json({ code: await carnet.creer(txt(b.nom, 60).trim() || 'Sans nom', ent(b.jours, 30, 400), ent(b.quota, 100, 2000), b.niveau === 'pro' ? 'pro' : 'base') });
       if (['bloquer', 'prolonger', 'appareils', 'niveau'].includes(a)) return json({ ok: await carnet.modifier(net(b.code), a) });
+      if (a === 'bannir' && /^[a-f0-9]{24}$/.test(b.app)) return json({ ok: await carnet.bannir(b.app) });
       return json({ erreur: 'Action inconnue.' }, 404);
     }
 

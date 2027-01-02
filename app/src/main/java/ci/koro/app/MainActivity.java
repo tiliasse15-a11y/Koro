@@ -1,10 +1,13 @@
 package ci.koro.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -22,6 +25,7 @@ public class MainActivity extends Activity {
     private Voix voix;
     private volatile String neuf = "";
     private boolean prete;
+    private PermissionRequest ami;
 
     @Override
     protected void onCreate(Bundle etat) {
@@ -78,6 +82,26 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            /** Le micro pour parler à un ami : seulement pour la page Kôrô, et rien d'autre que le son. */
+            @Override
+            public void onPermissionRequest(PermissionRequest r) {
+                String[] l = r.getResources();
+                if (!HOTE.equals(r.getOrigin().getHost()) || l.length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(l[0])) {
+                    r.deny();
+                } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    r.grant(l);
+                } else {
+                    if (ami != null) ami.deny();
+                    ami = r;
+                    requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, Voix.DEMANDE_AMI);
+                }
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest r) {
+                if (ami == r) ami = null;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> retour, FileChooserParams p) {
                 if (attente != null) attente.onReceiveValue(null);
@@ -120,7 +144,13 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] noms, int[] reponses) {
         super.onRequestPermissionsResult(code, noms, reponses);
-        if (code == Voix.DEMANDE_MICRO) voix.reponseMicro(reponses.length > 0 && reponses[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
+        boolean oui = reponses.length > 0 && reponses[0] == PackageManager.PERMISSION_GRANTED;
+        if (code == Voix.DEMANDE_MICRO) voix.reponseMicro(oui);
+        if (code == Voix.DEMANDE_AMI && ami != null) {
+            if (oui) ami.grant(new String[] {PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else ami.deny();
+            ami = null;
+        }
     }
 
     @Override
