@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Les vieux Android ne connaissent pas ces autorités publiques, présentes sur tous les téléphones récents. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/racines" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

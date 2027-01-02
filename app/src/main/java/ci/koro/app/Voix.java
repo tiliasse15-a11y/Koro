@@ -90,6 +90,20 @@ final class Voix implements RecognitionListener {
         return true;
     }
 
+    /** Pose un rappel sur le téléphone. quand est en millisecondes. */
+    @JavascriptInterface
+    public void rappel(int id, String quand, String titre, String texte, String page) {
+        a.runOnUiThread(() -> {
+            if (android.os.Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                a.requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 4);
+            try {
+                Rappel.poser(a, id, Long.parseLong(quand), titre, texte, page);
+            } catch (NumberFormatException e) {
+                android.util.Log.w("Koro", "rappel", e);
+            }
+        });
+    }
+
     /** L'élève accepte d'installer la nouvelle appli. */
     @JavascriptInterface
     public void installer() {

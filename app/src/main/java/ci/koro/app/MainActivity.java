@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     Installeur installeur;
     boolean visible;
     private boolean sortie;
+    private String demandee = "";
     private Voix voix;
     private volatile String neuf = "";
     private boolean prete;
@@ -35,6 +36,8 @@ public class MainActivity extends Activity {
         super.onCreate(etat);
         maj = new MiseAJour(this);
         installeur = new Installeur(this);
+        Rappel.ranger(this);
+        demandee = pageDe(getIntent());
         web = new WebView(this);
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
@@ -79,6 +82,7 @@ public class MainActivity extends Activity {
                     if ("true".equals(ok)) {
                         prete = true;
                         prevenir();
+                        allerA();
                     } else if (maj.rejeter()) {
                         v.reload();
                     }
@@ -131,6 +135,25 @@ public class MainActivity extends Activity {
                 if (visible) installeur.retour();
             });
         }).start();
+    }
+
+    private static String pageDe(Intent i) {
+        String p = i == null ? null : i.getStringExtra("page");
+        return p != null && p.matches("[a-z]{1,20}") ? p : "";
+    }
+
+    /** L'élève a touché un rappel : on ouvre la bonne page. */
+    private void allerA() {
+        if (!prete || demandee.isEmpty()) return;
+        web.evaluateJavascript("location.hash='" + demandee + "'", null);
+        demandee = "";
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        demandee = pageDe(i);
+        allerA();
     }
 
     /** Ouvre une autre appli. On ne profite pas de cette sortie pour se mettre à jour : l'élève va revenir. */

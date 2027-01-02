@@ -132,7 +132,10 @@ export class Carnet extends DurableObject {
     for (let i = 0; i < vieux.length; i += 128) await this.ctx.storage.delete(vieux.slice(i, i + 128));
     const passes = [...(await this.ctx.storage.list({ prefix: 'defi:', end: 'defi:' + jour(), limit: 5000 })).keys()];
     for (let i = 0; i < passes.length; i += 128) await this.ctx.storage.delete(passes.slice(i, i + 128));
-    let reste = 0; for (const [k, d] of await this.ctx.storage.list({ prefix: 'dem:' })) if (Date.now() - d.t > 45 * JOUR) await this.ctx.storage.delete(k); else reste++;
+    const anciens = [...(await this.ctx.storage.list({ prefix: 'ex:', end: 'ex:' + new Date(Date.now() - 12 * JOUR).toISOString().slice(0, 10), limit: 5000 })).keys()];
+    for (let i = 0; i < anciens.length; i += 128) await this.ctx.storage.delete(anciens.slice(i, i + 128));
+    this.res = {};
+    let reste = (await this.ctx.storage.list({ prefix: 'ex:', limit: 1 })).size; for (const [k, d] of await this.ctx.storage.list({ prefix: 'dem:' })) if (Date.now() - d.t > 45 * JOUR) await this.ctx.storage.delete(k); else reste++;
     if (reste || (await this.ctx.storage.list({ prefix: 'defi:', limit: 1 })).size || (await this.ctx.storage.list({ prefix: 'w:', limit: 1 })).size) await this.ctx.storage.setAlarm(Date.now() + JOUR);
   }
   // Classement de la semaine : surnoms choisis dans une liste, jamais de vrai nom.
@@ -231,6 +234,37 @@ export class Carnet extends DurableObject {
     d.e = oui ? 'ok' : 'non'; d.r = Date.now(); await this.ctx.storage.put(k, d);
     return { ok: true, code: oui ? joli(d.code) : '' };
   }
+  // Grand examen du samedi, heure d'Abidjan (UTC) : on commence de 9 h à 12 h, on rend jusqu'à 12 h 45, résultats à 18 h.
+  async blanc(app, classe, nom, quoi, note, duree) {
+    const S = this.ctx.storage, t = Date.now(), d = new Date(t), j = d.getUTCDay(), h = d.getUTCHours() + d.getUTCMinutes() / 60, date = n => new Date(t + n * JOUR).toISOString().slice(0, 10);
+    const prochain = date(j === 6 && h < 12.75 ? 0 : (6 - j + 7) % 7 || 7), dernier = date(j === 6 && h >= 12.75 ? 0 : -((j + 1) % 7 || 7)), ici = j === 6 ? date(0) : '';
+    const kn = d => `ex:${d}:n:${classe}`, ki = `ex:${prochain}:i:${app}`, kr = d => `ex:${d}:r:${classe}:${app}`;
+    let erreur = '';
+    if (quoi === 'inscrire' || quoi === 'commencer') {
+      if (!await S.get(ki)) { await S.put(ki, classe); await S.put(kn(prochain), ((await S.get(kn(prochain))) || 0) + 1); if (!await S.getAlarm()) await S.setAlarm(t + JOUR); }
+    }
+    if (quoi === 'commencer') {
+      if (!ici || h < 9 || h >= 12) erreur = 'L’examen ouvre le samedi, de 9 h à 12 h.';
+      else if (await S.get(kr(ici))) erreur = 'Tu as déjà rendu ta copie.';
+      else if (!await S.get(`ex:${ici}:d:${app}`)) await S.put(`ex:${ici}:d:${app}`, t);
+    }
+    if (quoi === 'rendre') {
+      const debut = ici && await S.get(`ex:${ici}:d:${app}`);
+      if (!debut) erreur = 'Cet examen n’est plus ouvert.';
+      else if (await S.get(kr(ici))) erreur = '';
+      else if (h >= 12.75) erreur = 'C’est trop tard pour rendre ta copie.';
+      else await S.put(kr(ici), { n: nom, p: note, d: Math.min(Math.max(duree, 60), 1800, Math.ceil((t - debut) / 1000) + 5) });
+    }
+    const r = { t, prochain, inscrits: (await S.get(kn(prochain))) || 0, inscrit: !!await S.get(ki), rendu: !!(ici && await S.get(kr(ici))), erreur };
+    const fini = d => t >= Date.parse(d + 'T18:00:00Z');
+    if (fini(dernier)) {
+      const c = this.res?.[dernier + classe] || [...await S.list({ prefix: `ex:${dernier}:r:${classe}:`, limit: 20000 })].map(([k, v]) => [k.split(':')[4], v]).sort((a, b) => b[1].p - a[1].p || a[1].d - b[1].d);
+      (this.res ||= {})[dernier + classe] = c;
+      const i = c.findIndex(([x]) => x === app);
+      r.resultat = { date: dernier, total: c.length, rang: i + 1, note: i < 0 ? null : c[i][1].p, tete: c.slice(0, 10).map(([x, v]) => ({ n: v.n, p: v.p, moi: x === app })) };
+    }
+    return r;
+  }
   async reglerWave(l) { await this.ctx.storage.put('wave', l); }
   async reglerMtn(n) { await this.ctx.storage.put('mtn', n); }
   async rendre(code) {
@@ -304,6 +338,13 @@ export default {
     if (u.pathname === '/defi') {
       if (!/^[a-f0-9]{24}$/.test(app) || !CLASSES.includes(b.classe)) return json({ erreur: 'Demande illisible.' }, 400, C);
       return json(await carnet.defi(app, b.classe, b.ok === true), 200, C);
+    }
+    if (u.pathname === '/blanc') {
+      const [x, y, z] = Array.isArray(b.nom) ? b.nom.map(Number) : [], note = Math.floor(+b.note), duree = Math.floor(+b.duree);
+      if (!/^[a-f0-9]{24}$/.test(app) || !/^(3e|Tle [ACD])$/.test(b.classe) || !QUI[x] || !TEL[y] || !(z >= 10 && z <= 99) || !['voir', 'inscrire', 'commencer', 'rendre'].includes(b.quoi) || (b.quoi === 'rendre' && !(note >= 0 && note <= 20 && duree >= 0))) return json({ erreur: 'Demande illisible.' }, 400, C);
+      const r = await carnet.blanc(app, b.classe, `${QUI[x]} ${TEL[y]} ${Math.floor(z)}`, b.quoi, note, duree);
+      if (!r.erreur) delete r.erreur;
+      return json(r, 200, C);
     }
     if (u.pathname === '/suivi') return /^[a-f0-9]{24}$/.test(app) ? json(await carnet.suivre(app), 200, C) : json({ erreur: 'Demande illisible.' }, 400, C);
     if (u.pathname === '/demande') {
